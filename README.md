@@ -25,7 +25,8 @@ Sources are published as: `browser`, `cloro.ai` (cloro), `dataforseo`, `datafors
 dataforseo with `"resolve_poisoned_results": true`), `dat.ai` (dataigoogle), `dat.ai-geo` (dataigoogle-city: dat.ai
 with the latitude / longitude in `geo`), `oxylabs` (Web Scraper API realtime, source google with the url), `decodo`,
 `pserp` (proserpv2google), `pserp-test` (proserpv2google-test: proserpv2google with `"engine": "test"`), `scraper.com`
-(scraper), `scraperapi.com` (scraperapi), `scrape.do` (scrapedogoogle).
+(scraper), `scraperapi.com` (scraperapi), `scrape.do` (scrapedogoogle), `litescrape.com` (litescrape: the uule of
+the request), `litescrape.com-geo` (litescrape-geo: latitude / longitude; from 2026-12-02).
 
 ## Every day
 
