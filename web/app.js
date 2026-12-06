@@ -279,7 +279,7 @@ const App = {
   <template v-if="view === 'overview' && stats">
     <p class="intro">{{ stats.samples.length }} requests on {{ date }}, each compared with the same search in a real
       browser (natural search). <b>Hard</b>: manual review, the results match only part of the keyword (partial: a
-      qualifier or the location was dropped). <b>Soft</b> (Nozzle): less than half of the browser page domains are
+      qualifier or the location was dropped). <b>Soft</b> (<a href="https://nozzle.io/research/poisoned-google-serps/" target="_blank" rel="noopener">Nozzle</a>): less than half of the browser page domains are
       anywhere in the provider SERP. <b>Match</b>: results shared with the browser. Details in Method.</p>
     <div class="scroll-x"><table class="t">
       <thead><tr>
@@ -407,7 +407,7 @@ const App = {
         when only a qualifier or the location was dropped (e.g. "bougies design" answered with candles in general,
         "listed building repair in henley" with other towns). The verdict is written in the page itself
         (a red / orange banner and <code>&lt;meta name="awr-benchmark-poisoning"&gt;</code>).</dd>
-      <dt>Soft poisoning (Nozzle method)</dt>
+      <dt>Soft poisoning (<a href="https://nozzle.io/research/poisoned-google-serps/" target="_blank" rel="noopener">Nozzle method</a>)</dt>
       <dd>A provider page is soft poisoned when less than 50% of the domains of the same browser page appear anywhere
         in the provider SERP (browser pages with at least 3 domains).</dd>
       <dt>Match</dt>

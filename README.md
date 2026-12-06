@@ -1,7 +1,7 @@
 # Google Poisoning Benchmark
 
 Daily benchmark of Google SERP providers against a real browser (natural search): hard poisoning (manual
-review), soft poisoning (Nozzle method) and the match of the results with the browser.
+review), soft poisoning ([Nozzle method](https://nozzle.io/research/poisoned-google-serps/)) and the match of the results with the browser.
 
 - Site: https://smatei.github.io/google-poisoning-benchmark/ (statistics per day, trend, the pages of the
   last 4 days side by side with the browser)
