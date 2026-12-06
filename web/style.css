@@ -63,3 +63,9 @@ dl.about dd { margin: 2px 0 0; max-width: 900px; }
   .row { grid-template-columns: 1fr; }
   input.keyword { width: 180px; }
 }
+
+.intro.lead { color: var(--fg); font-size: 15px; }
+figure.example { margin: 8px 0 16px; max-width: 1100px; }
+figure.example img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; }
+figure.example figcaption { margin-top: 6px; color: var(--muted); font-size: 13px; }
+dl.about dd figure.example { max-width: 1100px; }

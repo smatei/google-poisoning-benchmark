@@ -167,6 +167,16 @@ const App = {
   },
   methods: {
     Summarize, Count, SoftCount, IsShown,
+    ShowMethod() { this.view = 'about'; window.scrollTo(0, 0); },
+    async OpenExample(d, keyword, source) {
+      if (this.date !== d) {
+        const loaded = new Promise((r) => { const stop = this.$watch('stats', () => { stop(); r(); }); });
+        this.date = d;
+        await loaded;
+      }
+      const s = this.stats && this.stats.samples.find((x) => x.keyword === keyword);
+      if (s) this.OpenCompare(s, source);
+    },
     SaveHash() {
       const h = new URLSearchParams();
       if (this.date) h.set('date', this.date);
@@ -277,10 +287,15 @@ const App = {
 
 <main>
   <template v-if="view === 'overview' && stats">
+    <p class="intro lead">Google SERP APIs do not always return what a person sees in Google for the same search.
+      Some answer a shorter query (part of the keyword is ignored), others another location or an older index.
+      For rank tracking and SEO this means wrong positions and wrong competitors. This benchmark runs the same
+      searches every day through each provider and through a real browser, and compares the pages.</p>
     <p class="intro">{{ stats.samples.length }} requests on {{ date }}, each compared with the same search in a real
       browser (natural search). <b>Hard</b>: manual review, the results match only part of the keyword (partial: a
       qualifier or the location was dropped). <b>Soft</b> (<a href="https://nozzle.io/research/poisoned-google-serps/" target="_blank" rel="noopener">Nozzle</a>): less than half of the browser page domains are
-      anywhere in the provider SERP. <b>Match</b>: results shared with the browser. Details in Method.</p>
+      anywhere in the provider SERP. <b>Match</b>: results shared with the browser. Green is good, red is bad; click a
+      provider in Keywords to compare its pages with the browser. An example is below the table.</p>
     <div class="scroll-x"><table class="t">
       <thead><tr>
         <th>Provider</th><th>Samples</th><th>Pages</th><th>Hard %</th><th>Hard by page</th><th>Samples with hard</th>
@@ -296,6 +311,15 @@ const App = {
         <td>{{ r.domain50 }}%</td><td>{{ r.rankDiff }}</td>
       </tr></tbody>
     </table></div>
+    <figure class="example">
+      <img src="img/example-hard.webp" width="1400" height="555" loading="lazy"
+        alt="defence industry intelligence, page 2: the browser shows defence intelligence pages, the provider shows UK and EU defence policy pages">
+      <figcaption><b class="hardn">Hard</b>: "defence industry intelligence", page 2, 2026-12-06. The browser (left) shows
+        defence intelligence sources (Defence Intelligence, Defence IQ, RAND, Janes); the provider (right) answers
+        with UK and EU defence policy pages: only "defence" was kept, the intent of the search is lost.
+        <a v-if="pageDates.includes('2026-12-06')" href="#" @click.prevent="OpenExample('2026-12-06', 'defence industry intelligence', 'scraperapi.com')">Open the two pages</a>
+        · <a href="#" @click.prevent="ShowMethod()">See more about the method, with a partial example</a></figcaption>
+    </figure>
   </template>
 
   <template v-if="view === 'trend'">
@@ -397,24 +421,59 @@ const App = {
 
   <template v-if="view === 'about'">
     <dl class="about">
+      <dt>Why</dt>
+      <dd>A SERP API is useful only if its pages are the pages a person gets in Google. When a provider drops part of
+        the keyword, the location or the language, the rankings built on it are wrong, without any error. Google
+        changes its pages often, and the providers change with it, so the comparison is repeated every day.</dd>
       <dt>Requests</dt>
       <dd>Every day the same requests (keyword, Google domain, location, language, 5 pages of 10 results) are taken
         by each provider and by a real browser with a persistent profile per location (the natural search, the
         reference).</dd>
       <dt>Hard poisoning</dt>
-      <dd>Manual review of the provider pages: a page is <b>hard</b> poisoned when its results match only part of
-        the keyword (e.g. "erp software for construction" answered with ERP or software in general), <b>partial</b>
-        when only a qualifier or the location was dropped (e.g. "bougies design" answered with candles in general,
-        "listed building repair in henley" with other towns). The verdict is written in the page itself
-        (a red / orange banner and <code>&lt;meta name="awr-benchmark-poisoning"&gt;</code>).</dd>
+      <dd>Manual review of the provider pages whose results miss keyword terms that the browser pages have. A page
+        is <b>hard</b> poisoned when its results match only part of the keyword and the intent of the search is
+        lost (e.g. "erp software for construction" answered with software in general, "check site ranking" with
+        government "check your registration" pages), <b>partial</b> when only a qualifier or the location was
+        dropped and the core is kept (e.g. "high end luxury bathroom faucets" answered with faucets in general,
+        "carports sunshine coast" with carports elsewhere in Australia). Synonyms are not poisoning (e.g. "modern"
+        or "Italian" faucets for "designer faucets"). The verdict is written in the page itself (a red / orange
+        banner and <code>&lt;meta name="awr-benchmark-poisoning"&gt;</code>).
+        <figure class="example">
+          <img src="img/example-hard.webp" width="1400" height="555" loading="lazy"
+            alt="defence industry intelligence, page 2: the browser shows defence intelligence pages, the provider shows UK and EU defence policy pages">
+          <figcaption><b class="hardn">Hard</b>: "defence industry intelligence", page 2, 2026-12-06. The browser (left) shows
+            defence intelligence sources (Defence Intelligence, Defence IQ, RAND, Janes); the provider (right) answers
+            with UK and EU defence policy pages: only "defence" was kept, the intent of the search is lost.
+            <a v-if="pageDates.includes('2026-12-06')" href="#" @click.prevent="OpenExample('2026-12-06', 'defence industry intelligence', 'scraperapi.com')">Open the two pages</a></figcaption>
+        </figure>
+        <figure class="example">
+          <img src="img/example-partial.webp" width="1400" height="555" loading="lazy"
+            alt="high end luxury bathroom faucets, page 3: the browser shows luxury faucet brands, the provider shows faucets in general">
+          <figcaption><b style="color: var(--partial)">Partial</b>: "high end luxury bathroom faucets", page 3, 2026-12-06.
+            The browser shows luxury brands (Phylrich, Perigold, Brizo, Kohler); the provider still shows faucets, but
+            ordinary ones (institutional faucets, a $49 Amazon faucet): "high end luxury" was dropped, the core of the
+            search (bathroom faucets) is kept.
+            <a v-if="pageDates.includes('2026-12-06')" href="#" @click.prevent="OpenExample('2026-12-06', 'high end luxury bathroom faucets', 'scrape.do')">Open the two pages</a></figcaption>
+        </figure></dd>
       <dt>Soft poisoning (<a href="https://nozzle.io/research/poisoned-google-serps/" target="_blank" rel="noopener">Nozzle method</a>)</dt>
       <dd>A provider page is soft poisoned when less than 50% of the domains of the same browser page appear anywhere
-        in the provider SERP (browser pages with at least 3 domains).</dd>
+        in the provider SERP (browser pages with at least 3 domains). Example: page 2 of the browser has results
+        from 9 domains; if only 3 of them are anywhere in the 5 provider pages (33%), that provider page is soft
+        poisoned. It is automatic and it also counts a different but still relevant page, so it is a measure of
+        distance from the browser, not a verdict; hard poisoning is the verdict.</dd>
       <dt>Match</dt>
       <dd>Title / URL / domain of the organic results shared with the browser, in the top 10 and top 50 (titles:
         first 30 characters, normalized). Rank diff: the average position difference of the shared results. The
         browser itself changes from day to day (about 80% of the top 10 titles stay the same), so 100% is not
         expected.</dd>
+      <dt>Limitations</dt>
+      <dd>Hard and partial are a manual judgment, kept consistent with the earlier days (a similar page gets the
+        same verdict). Google personalizes and varies its results, so a single page that differs from the browser
+        is expected; the numbers matter over many pages and days (Trend). Pages that a provider did not deliver are
+        not counted.</dd>
+      <dt>How to check</dt>
+      <dd>Every page is kept as received. In Keywords, click a provider to see its page next to the browser page;
+        in Downloads, the archives of every day have all the pages and the parsed results.</dd>
       <dt>Pages on this site</dt>
       <dd>The last {{ pageDates.length }} days, shown without scripts. The full pages of every day are in the
         releases (Downloads).</dd>
