@@ -14,7 +14,7 @@
 // scraper -> scraper.com, scraperapi -> scraperapi.com, cloro -> cloro.ai (from 2026-11-27, every day rebuilt),
 // dataigoogle-city -> dat.ai-geo (dat.ai with the latitude / longitude in "geo"; every day that has it),
 // litescrape -> litescrape.com (the uule of the request), litescrape-geo -> litescrape.com-geo (lat / lon; from
-// 2026-12-02).
+// 2026-12-02), serpwow -> serpwow.com (output=html, the google url with the lat/long uule).
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -28,11 +28,11 @@ const kRelease = path.join(kRoot, 'release');
 // not published
 const kSources = ['browser', 'cloro', 'dataforseo', 'dataforseo-resolve-poisoned', 'dataigoogle', 'dataigoogle-city',
   'decodo', 'oxylabs', 'proserpv2google', 'proserpv2google-test', 'scrapedogoogle', 'scraper', 'scraperapi',
-  'litescrape', 'litescrape-geo'];
+  'litescrape', 'litescrape-geo' /* , 'serpwow' (no credits yet) */];
 const kRename = { scrapedogoogle: 'scrape.do', dataigoogle: 'dat.ai', proserpv2google: 'pserp',
   'proserpv2google-test': 'pserp-test', 'dataforseo-resolve-poisoned': 'dataforseo-rp', scraper: 'scraper.com',
   scraperapi: 'scraperapi.com', cloro: 'cloro.ai', 'dataigoogle-city': 'dat.ai-geo', litescrape: 'litescrape.com',
-  'litescrape-geo': 'litescrape.com-geo' };
+  'litescrape-geo': 'litescrape.com-geo', serpwow: 'serpwow.com' };
 const PublicName = (aSource) => kRename[aSource] || aSource;
 
 const kDatePattern = /^\d{4}-\d{2}-\d{2}$/;

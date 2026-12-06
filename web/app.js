@@ -166,7 +166,7 @@ const App = {
     }
   },
   methods: {
-    Summarize, Count, SoftCount,
+    Summarize, Count, SoftCount, IsShown,
     SaveHash() {
       const h = new URLSearchParams();
       if (this.date) h.set('date', this.date);
