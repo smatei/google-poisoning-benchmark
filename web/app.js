@@ -262,6 +262,7 @@ const App = {
     </div>
     <span v-if="loading" class="muted small">loading…</span>
     <span v-if="error" class="err small">{{ error }}</span>
+    <span class="powered small">Powered by <a href="https://www.advancedwebranking.com/" target="_blank" rel="noopener">Advanced Web Ranking</a></span>
   </div>
   <div v-if="view === 'keywords' && stats" class="head-row">
     <input type="search" v-model="filter" placeholder="Filter keyword / search engine">
@@ -292,10 +293,11 @@ const App = {
       For rank tracking and SEO this means wrong positions and wrong competitors. This benchmark runs the same
       searches every day through each provider and through a real browser, and compares the pages.</p>
     <p class="intro">{{ stats.samples.length }} requests on {{ date }}, each compared with the same search in a real
-      browser (natural search). <b>Hard</b>: manual review, the results match only part of the keyword (partial: a
+      browser (natural search). <b>Hard</b>: AI review with Claude, the results match only part of the keyword (partial: a
       qualifier or the location was dropped). <b>Soft</b> (<a href="https://nozzle.io/research/poisoned-google-serps/" target="_blank" rel="noopener">Nozzle</a>): less than half of the browser page domains are
       anywhere in the provider SERP. <b>Match</b>: results shared with the browser. Green is good, red is bad; click a
-      provider in Keywords to compare its pages with the browser. An example is below the table.</p>
+      provider in Keywords to compare its pages with the browser.
+      <a href="#" @click.prevent="ShowMethod()">See more about the method, with examples</a>.</p>
     <div class="scroll-x"><table class="t">
       <thead><tr>
         <th>Provider</th><th>Samples</th><th>Pages</th><th>Hard %</th><th>Hard by page</th><th>Samples with hard</th>
@@ -311,15 +313,9 @@ const App = {
         <td>{{ r.domain50 }}%</td><td>{{ r.rankDiff }}</td>
       </tr></tbody>
     </table></div>
-    <figure class="example">
-      <img src="img/example-hard.webp" width="1400" height="555" loading="lazy"
-        alt="defence industry intelligence, page 2: the browser shows defence intelligence pages, the provider shows UK and EU defence policy pages">
-      <figcaption><b class="hardn">Hard</b>: "defence industry intelligence", page 2, 2026-12-06. The browser (left) shows
-        defence intelligence sources (Defence Intelligence, Defence IQ, RAND, Janes); the provider (right) answers
-        with UK and EU defence policy pages: only "defence" was kept, the intent of the search is lost.
-        <a v-if="pageDates.includes('2026-12-06')" href="#" @click.prevent="OpenExample('2026-12-06', 'defence industry intelligence', 'scraperapi.com')">Open the two pages</a>
-        · <a href="#" @click.prevent="ShowMethod()">See more about the method, with a partial example</a></figcaption>
-    </figure>
+    <p class="about-awr">This benchmark is run by <a href="https://www.advancedwebranking.com/" target="_blank" rel="noopener">Advanced Web Ranking</a>, a rank tracker that collects
+      Google results every day for its users. Poisoned pages turn into wrong rankings, so we compare the SERP data
+      sources against a real browser and publish every page, so that anyone can check the numbers.</p>
   </template>
 
   <template v-if="view === 'trend'">
@@ -341,7 +337,7 @@ const App = {
   <template v-if="view === 'keywords' && stats">
     <div class="legend">
       <b>How to read a cell:</b> <code><b class="hardn">1</b> / <span class="softn">3</span> / 6</code> =
-      <b class="hardn">1</b> hard poisoned page (of the 5 pages, manual review) /
+      <b class="hardn">1</b> hard poisoned page (of the 5 pages, AI review with Claude) /
       <span class="softn">3</span> soft poisoned pages (of the 5, less than half of the browser page domains) /
       6 of the top 10 titles also in the browser top 10.
       Lower is better for the first two, higher for the third. <span class="muted">– = the provider has no pages for
@@ -430,7 +426,7 @@ const App = {
         by each provider and by a real browser with a persistent profile per location (the natural search, the
         reference).</dd>
       <dt>Hard poisoning</dt>
-      <dd>Manual review of the provider pages whose results miss keyword terms that the browser pages have. A page
+      <dd>AI review with Claude of the provider pages whose results miss keyword terms that the browser pages have. A page
         is <b>hard</b> poisoned when its results match only part of the keyword and the intent of the search is
         lost (e.g. "erp software for construction" answered with software in general, "check site ranking" with
         government "check your registration" pages), <b>partial</b> when only a qualifier or the location was
@@ -466,8 +462,37 @@ const App = {
         first 30 characters, normalized). Rank diff: the average position difference of the shared results. The
         browser itself changes from day to day (about 80% of the top 10 titles stay the same), so 100% is not
         expected.</dd>
+      <dt>Other benchmarks</dt>
+      <dd><ul class="refs">
+        <li><a href="https://nozzle.io/research/poisoned-google-serps/" target="_blank" rel="noopener">Nozzle</a>: the study that named the
+          problem; millions of rank tracker SERPs, each compared with the history of its keyword.</li>
+        <li><a href="https://semji.com/tracker/serp-poisoning" target="_blank" rel="noopener">Semji Poisoned SERP Tracker</a>: daily, seven SERP
+          APIs sent the same searches every morning.</li>
+        <li><a href="https://cloro.dev/blog/google-poisoned-serps/" target="_blank" rel="noopener">cloro</a>: daily numbers from its own
+          monitoring corpus, comparing cloro with other SERP APIs (cloro is itself a provider).</li>
+        <li><a href="https://github.com/HasData/rank-tracker-api-benchmark" target="_blank" rel="noopener">HasData</a>: a one-time comparison of
+          seven APIs on 20 keywords, with two Chrome windows as reference and the raw responses published.</li>
+        <li><a href="https://dataforseo.com/update/detect-and-resolve-poisoned-google-results-with-dataforseo-serp-api" target="_blank" rel="noopener">DataForSEO
+          resolve_poisoned_results</a>: not a benchmark but a fix; it is measured here as dataforseo-rp.</li>
+      </ul></dd>
+      <dt>What is different here</dt>
+      <dd><ul class="refs">
+        <li><b>The reference is a real browser</b>, the same search on the same day, not the keyword history, an
+          agreement between providers or a provider's own baseline.</li>
+        <li><b>5 pages deep</b>: poisoning is more frequent after page 1, so pages 2 to 5 are compared too.</li>
+        <li><b>The meaning is checked, not only the domains</b>: the AI review finds pages that answer a shorter
+          or another search (hard / partial); the domain test (soft) alone also counts relevant pages that differ.</li>
+        <li><b>Several countries and languages</b> (US, UK, France, Germany, Japan, Australia), with the location in the
+          request.</li>
+        <li><b>Every page is public</b>: the pages of every provider and of the browser, as received, with the verdict
+          inside, so any number here can be checked (Downloads).</li>
+      </ul></dd>
+      <dt>Who runs it</dt>
+      <dd>This benchmark is run by <a href="https://www.advancedwebranking.com/" target="_blank" rel="noopener">Advanced Web Ranking</a>, a rank tracker that collects
+        Google results every day for its users. Poisoned pages turn into wrong rankings, so we compare the SERP data
+        sources against a real browser and publish every page, so that anyone can check the numbers.</dd>
       <dt>Limitations</dt>
-      <dd>Hard and partial are a manual judgment, kept consistent with the earlier days (a similar page gets the
+      <dd>Hard and partial are a judgment of the AI review (Claude), kept consistent with the earlier days (a similar page gets the
         same verdict). Google personalizes and varies its results, so a single page that differs from the browser
         is expected; the numbers matter over many pages and days (Trend). Pages that a provider did not deliver are
         not counted.</dd>

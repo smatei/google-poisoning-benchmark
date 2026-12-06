@@ -69,3 +69,7 @@ figure.example { margin: 8px 0 16px; max-width: 1100px; }
 figure.example img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; }
 figure.example figcaption { margin-top: 6px; color: var(--muted); font-size: 13px; }
 dl.about dd figure.example { max-width: 1100px; }
+ul.refs { margin: 4px 0 0; padding-left: 20px; }
+ul.refs li { margin: 3px 0; }
+.powered { margin-left: auto; color: var(--muted); white-space: nowrap; }
+.about-awr { max-width: 980px; margin: 24px 0 0; padding-top: 12px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
