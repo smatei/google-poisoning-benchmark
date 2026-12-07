@@ -1,5 +1,7 @@
 // Google Poisoning Benchmark: the daily statistics, the trend, and the saved pages of a keyword side by side
 // (the browser and one provider), read from the zips in data/pages/<date>/<source>.zip with HTTP range requests.
+// Every view is a real page (tools/build.mjs writes <view path>/index.html from web/index.html, with the content as
+// plain HTML for search engines); moving between the views here uses the History API, without reloading.
 import { unzip } from 'https://cdn.jsdelivr.net/npm/unzipit@1.4.3/dist/unzipit.module.js';
 
 const kRepo = 'smatei/google-poisoning-benchmark';
@@ -9,13 +11,14 @@ const kPages = [1, 2, 3, 4, 5];
 const kHiddenSources = [];
 const IsShown = (aSource) => aSource !== 'browser' && !kHiddenSources.includes(aSource);
 
-const VIEWS = [
-  { key: 'overview', label: 'Overview' },
-  { key: 'trend', label: 'Trend' },
-  { key: 'keywords', label: 'Keywords' },
-  { key: 'downloads', label: 'Downloads' },
-  { key: 'about', label: 'Method' },
-];
+// the views, their paths and titles: written by tools/build.mjs (kViews) into every page
+const VIEWS = JSON.parse(document.getElementById('views').textContent);
+// the site root relative to this page ('' or '../') and as an absolute url
+const ROOT = document.documentElement.dataset.root || '';
+const ROOT_URL = new URL(ROOT || './', location.href).href;
+// the texts shared with the plain HTML of the pages (web/parts), their links made absolute
+const Part = (name) => { const t = document.getElementById('part-' + name); return t ? t.innerHTML.replace(/@ROOT@/g, ROOT_URL) : ''; };
+const ViewOf = (key) => VIEWS.find((v) => v.key === key) || VIEWS[0];
 
 const TREND_METRICS = [
   { key: 'hardPct', label: 'Hard poisoning % (pages)' },
@@ -67,7 +70,7 @@ const zips = new Map();
 const OpenZip = (date, source) => {
   const key = date + '/' + source;
   if (!zips.has(key)) {
-    const p = unzip(new RangeReader(`data/pages/${date}/${source}.zip`)).then((z) => z.entries);
+    const p = unzip(new RangeReader(`${ROOT}data/pages/${date}/${source}.zip`)).then((z) => z.entries);
     p.catch(() => zips.delete(key));
     zips.set(key, p);
   }
@@ -93,9 +96,9 @@ const SoftCount = (src) => (src ? src.pages.filter((p) => p.soft).length : 0);
 const App = {
   data() {
     return {
-      VIEWS, TREND_METRICS, repo: kRepo,
+      VIEWS, TREND_METRICS, repo: kRepo, root: ROOT, introHtml: Part('intro'), methodHtml: Part('method'),
       dates: [], pageDates: [], summaries: [], date: null, stats: null, loading: false, error: null,
-      view: 'overview', trendMetric: 'hardPct', filter: '', onlyHard: false,
+      view: document.documentElement.dataset.view || 'overview', trendMetric: 'hardPct', filter: '', onlyHard: false,
       sample: null, provider: null, sampleQuery: '', frameHeight: 900, pages: {},
     };
   },
@@ -136,53 +139,104 @@ const App = {
       if (this.view === 'compare') this.view = 'keywords';
       if (!d) return;
       this.loading = true;
-      try { this.stats = await GetJson(`data/stats/${d}.json`); this.error = null; }
+      try { this.stats = await GetJson(`${ROOT}data/stats/${d}.json`); this.error = null; }
       catch (e) { this.error = 'Cannot load the statistics of ' + d + ': ' + e.message; this.stats = null; }
       this.loading = false;
-      this.SaveHash();
+      this.SaveUrl();
     },
-    view() { this.SaveHash(); },
-    sample(s) { this.sampleQuery = s ? s.keyword : ''; if (s) this.LoadPages(); this.SaveHash(); },
-    provider() { if (this.sample) this.LoadPages(); this.SaveHash(); },
+    view() { this.SaveUrl(); },
+    sample(s) { this.sampleQuery = s ? s.keyword : ''; if (s) this.LoadPages(); this.SaveUrl(); },
+    provider() { if (this.sample) this.LoadPages(); this.SaveUrl(); },
   },
   async mounted() {
     new ResizeObserver(() => {
       document.documentElement.style.setProperty('--head-h', this.$refs.head.offsetHeight + 'px');
     }).observe(this.$refs.head);
+    // the links of the first version of the site: #date=...&view=...&keyword=...&source=...
+    const hash = new URLSearchParams(location.hash.slice(1));
+    if (hash.get('view') || hash.get('date')) {
+      const url = this.UrlOf(hash.get('keyword') ? 'compare' : hash.get('view') === 'compare' ? 'keywords'
+        : hash.get('view') || this.view, hash.get('date'), hash.get('keyword'), hash.get('source'));
+      if (new URL(url).pathname !== location.pathname) { location.replace(url); return; }
+      history.replaceState(null, '', url);
+    }
     try {
       [this.dates, this.pageDates, this.summaries] = await Promise.all([
-        GetJson('data/dates.json'), GetJson('data/pages.json'), GetJson('data/summary.json')]);
+        GetJson(ROOT + 'data/dates.json'), GetJson(ROOT + 'data/pages.json'), GetJson(ROOT + 'data/summary.json')]);
     } catch (e) {
       this.error = 'Cannot load the benchmark: ' + e.message;
       return;
     }
-    const hash = new URLSearchParams(location.hash.slice(1));
-    this.date = this.dates.includes(hash.get('date')) ? hash.get('date') : this.dates[0];
-    if (VIEWS.some((v) => v.key === hash.get('view'))) this.view = hash.get('view');
-    if (hash.get('keyword')) {
-      await new Promise((r) => { const stop = this.$watch('stats', () => { stop(); r(); }); });
-      const s = this.stats && this.stats.samples.find((x) => x.keyword === hash.get('keyword'));
-      if (s) this.OpenCompare(s, hash.get('source') || undefined);
-    }
+    window.addEventListener('popstate', () => this.ApplyUrl(location.href));
+    await this.ApplyUrl(location.href);
   },
   methods: {
     Summarize, Count, SoftCount, IsShown,
-    ShowMethod() { this.view = 'about'; window.scrollTo(0, 0); },
-    async OpenExample(d, keyword, source) {
-      if (this.date !== d) {
-        const loaded = new Promise((r) => { const stop = this.$watch('stats', () => { stop(); r(); }); });
-        this.date = d;
-        await loaded;
+    /** The url of a view: <root><view path>?date=...&keyword=...&source=... (the date only when not the newest). */
+    UrlOf(view, date, keyword, source) {
+      const url = new URL(ViewOf(view === 'compare' ? 'keywords' : view).path, ROOT_URL);
+      if (date && (date !== this.dates[0] || view === 'compare')) url.searchParams.set('date', date);
+      if (view === 'compare' && keyword) {
+        url.searchParams.set('keyword', keyword);
+        if (source) url.searchParams.set('source', source);
       }
-      const s = this.stats && this.stats.samples.find((x) => x.keyword === keyword);
-      if (s) this.OpenCompare(s, source);
+      return url.href;
     },
-    SaveHash() {
-      const h = new URLSearchParams();
-      if (this.date) h.set('date', this.date);
-      h.set('view', this.view);
-      if (this.view === 'compare' && this.sample) { h.set('keyword', this.sample.keyword); h.set('source', this.provider); }
-      history.replaceState(null, '', '#' + h.toString());
+    Href(key) { return this.UrlOf(key, this.date); },
+    /** The address bar follows the state: a new history entry when the page (the path) changes. */
+    SaveUrl() {
+      if (this.applying || !this.dates.length) return;
+      const url = this.UrlOf(this.view, this.date, this.sample && this.sample.keyword, this.provider);
+      if (url === location.href) return;
+      // a new history entry for another page, and for opening / closing a keyword (back returns to the list)
+      const next = new URL(url);
+      if (next.pathname !== location.pathname
+        || next.searchParams.has('keyword') !== new URL(location.href).searchParams.has('keyword')) {
+        history.pushState(null, '', url);
+      }
+      else history.replaceState(null, '', url);
+      this.SetTitle();
+    },
+    SetTitle() {
+      document.title = ViewOf(this.view === 'compare' ? 'keywords' : this.view).title;
+      if (this.view === 'compare' && this.sample) document.title = this.sample.keyword + ' · ' + this.provider + ' · ' + document.title;
+    },
+    /** The state from a url of this site (the first load, the back / forward buttons, a link inside a page). */
+    async ApplyUrl(href) {
+      const url = new URL(href);
+      const rel = url.pathname.startsWith(new URL(ROOT_URL).pathname)
+        ? url.pathname.slice(new URL(ROOT_URL).pathname.length).replace(/index\.html$/, '') : '';
+      const view = (VIEWS.find((v) => v.path === rel) || VIEWS[0]).key;
+      const q = url.searchParams;
+      const date = this.dates.includes(q.get('date')) ? q.get('date') : this.dates[0];
+      this.applying = true;
+      try {
+        if (this.date !== date) {
+          const loaded = new Promise((r) => { const stop = this.$watch('stats', () => { stop(); r(); }); });
+          this.date = date;
+          await loaded;
+        }
+        const s = view === 'keywords' && q.get('keyword') && this.stats
+          && this.stats.samples.find((x) => x.keyword === q.get('keyword'));
+        if (s) this.OpenCompare(s, q.get('source') || undefined);
+        else { this.sample = null; this.view = view; }
+      } finally {
+        await this.$nextTick();
+        this.applying = false;
+      }
+      this.SetTitle();
+    },
+    Go(key) { this.sample = null; this.view = key; window.scrollTo(0, 0); },
+    /** Links to the pages of this site (tabs, links in the texts) change the view without reloading. */
+    OnLink(event) {
+      const a = event.target.closest && event.target.closest('a[href]');
+      if (!a || a.target || a.hasAttribute('download') || event.ctrlKey || event.metaKey || event.shiftKey
+        || event.button !== 0) return;
+      const url = new URL(a.href, location.href);
+      if (!url.href.startsWith(ROOT_URL) || url.pathname.includes('/data/') || url.pathname.includes('/img/')) return;
+      event.preventDefault();
+      history.pushState(null, '', url.href);
+      this.ApplyUrl(url.href).then(() => window.scrollTo(0, 0));
     },
     IsView(key) { return this.view === key || (key === 'keywords' && this.view === 'compare'); },
     TrendValue(t, p) { const s = Summarize(t.summary[p]); return s ? s[this.trendMetric] : null; },
@@ -251,15 +305,16 @@ const App = {
     },
   },
   template: `
+<div class="page" @click="OnLink">
 <header class="head" ref="head">
   <div class="head-row">
-    <h1>Google Poisoning Benchmark</h1>
+    <h1><a class="home" :href="Href('overview')">Google Poisoning Benchmark</a></h1>
     <select v-model="date" aria-label="Day">
       <option v-for="d in dates" :key="d" :value="d">{{ d }}</option>
     </select>
-    <div class="tabs">
-      <button v-for="v in VIEWS" :key="v.key" :class="{ on: IsView(v.key) }" @click="view = v.key">{{ v.label }}</button>
-    </div>
+    <nav class="tabs">
+      <a v-for="v in VIEWS" :key="v.key" :href="Href(v.key)" :class="{ on: IsView(v.key) }">{{ v.label }}</a>
+    </nav>
     <span v-if="loading" class="muted small">loading…</span>
     <span v-if="error" class="err small">{{ error }}</span>
     <span class="powered small">Powered by <a href="https://www.advancedwebranking.com/" target="_blank" rel="noopener">Advanced Web Ranking</a></span>
@@ -271,7 +326,7 @@ const App = {
       {{ hasPages ? 'click a cell to compare the pages' : 'pages viewable for the last ' + pageDates.length + ' days, older days in Downloads' }}</span>
   </div>
   <div v-if="view === 'compare' && sample" class="head-row">
-    <button class="btn" @click="view = 'keywords'">← Keywords</button>
+    <button class="btn" @click="Go('keywords')">← Keywords</button>
     <button class="btn" :disabled="sampleIndex <= 0" @click="StepSample(-1)" title="Previous keyword">‹</button>
     <input class="keyword" type="text" list="samples" v-model="sampleQuery" @focus="$event.target.select()"
       @change="PickSample" @keydown.enter="PickSample" aria-label="Keyword">
@@ -288,16 +343,13 @@ const App = {
 
 <main>
   <template v-if="view === 'overview' && stats">
-    <p class="intro lead">Google SERP APIs do not always return what a person sees in Google for the same search.
-      Some answer a shorter query (part of the keyword is ignored), others another location or an older index.
-      For rank tracking and SEO this means wrong positions and wrong competitors. This benchmark runs the same
-      searches every day through each provider and through a real browser, and compares the pages.</p>
+    <div v-html="introHtml"></div>
     <p class="intro">{{ stats.samples.length }} requests on {{ date }}, each compared with the same search in a real
       browser (natural search). <b>Hard</b>: AI review with Claude, the results match only part of the keyword (partial: a
       qualifier or the location was dropped). <b>Soft</b> (<a href="https://nozzle.io/research/poisoned-google-serps/" target="_blank" rel="noopener">Nozzle</a>): less than half of the browser page domains are
       anywhere in the provider SERP. <b>Match</b>: results shared with the browser. Green is good, red is bad; click a
       provider in Keywords to compare its pages with the browser.
-      <a href="#" @click.prevent="ShowMethod()">See more about the method, with examples</a>.</p>
+      <a :href="Href('about')">See more about the method, with examples</a>.</p>
     <div class="scroll-x"><table class="t">
       <thead><tr>
         <th>Provider</th><th>Samples</th><th>Pages</th><th>Hard %</th><th>Hard by page</th><th>Samples with hard</th>
@@ -408,103 +460,16 @@ const App = {
       <thead><tr><th>Day</th><th class="left">Statistics</th><th class="left">Archives</th></tr></thead>
       <tbody><tr v-for="t in summaries.slice().reverse()" :key="t.date">
         <td>{{ t.date }}</td>
-        <td class="left"><a :href="'data/stats/' + t.date + '.json'" :download="'stats-' + t.date + '.json'">stats-{{ t.date }}.json</a></td>
+        <td class="left"><a :href="root + 'data/stats/' + t.date + '.json'" :download="'stats-' + t.date + '.json'">stats-{{ t.date }}.json</a></td>
         <td class="left"><template v-for="(s, i) in ['browser', ...Object.keys(t.summary).filter(IsShown).sort()]" :key="s">
           <span v-if="i"> · </span><a :href="ReleaseUrl(t.date, s)">{{ s }}.zip</a></template></td>
       </tr></tbody>
     </table></div>
   </template>
 
-  <template v-if="view === 'about'">
-    <dl class="about">
-      <dt>Why</dt>
-      <dd>A SERP API is useful only if its pages are the pages a person gets in Google. When a provider drops part of
-        the keyword, the location or the language, the rankings built on it are wrong, without any error. Google
-        changes its pages often, and the providers change with it, so the comparison is repeated every day.</dd>
-      <dt>Requests</dt>
-      <dd>Every day the same requests (keyword, Google domain, location, language, 5 pages of 10 results) are taken
-        by each provider and by a real browser with a persistent profile per location (the natural search, the
-        reference).</dd>
-      <dt>Hard poisoning</dt>
-      <dd>AI review with Claude of the provider pages whose results miss keyword terms that the browser pages have. A page
-        is <b>hard</b> poisoned when its results match only part of the keyword and the intent of the search is
-        lost (e.g. "erp software for construction" answered with software in general, "check site ranking" with
-        government "check your registration" pages), <b>partial</b> when only a qualifier or the location was
-        dropped and the core is kept (e.g. "high end luxury bathroom faucets" answered with faucets in general,
-        "carports sunshine coast" with carports elsewhere in Australia). Synonyms are not poisoning (e.g. "modern"
-        or "Italian" faucets for "designer faucets"). The verdict is written in the page itself (a red / orange
-        banner and <code>&lt;meta name="awr-benchmark-poisoning"&gt;</code>).
-        <figure class="example">
-          <img src="img/example-hard.webp" width="1400" height="555" loading="lazy"
-            alt="defence industry intelligence, page 2: the browser shows defence intelligence pages, the provider shows UK and EU defence policy pages">
-          <figcaption><b class="hardn">Hard</b>: "defence industry intelligence", page 2, 2026-12-06. The browser (left) shows
-            defence intelligence sources (Defence Intelligence, Defence IQ, RAND, Janes); the provider (right) answers
-            with UK and EU defence policy pages: only "defence" was kept, the intent of the search is lost.
-            <a v-if="pageDates.includes('2026-12-06')" href="#" @click.prevent="OpenExample('2026-12-06', 'defence industry intelligence', 'scraperapi.com')">Open the two pages</a></figcaption>
-        </figure>
-        <figure class="example">
-          <img src="img/example-partial.webp" width="1400" height="555" loading="lazy"
-            alt="high end luxury bathroom faucets, page 3: the browser shows luxury faucet brands, the provider shows faucets in general">
-          <figcaption><b style="color: var(--partial)">Partial</b>: "high end luxury bathroom faucets", page 3, 2026-12-06.
-            The browser shows luxury brands (Phylrich, Perigold, Brizo, Kohler); the provider still shows faucets, but
-            ordinary ones (institutional faucets, a $49 Amazon faucet): "high end luxury" was dropped, the core of the
-            search (bathroom faucets) is kept.
-            <a v-if="pageDates.includes('2026-12-06')" href="#" @click.prevent="OpenExample('2026-12-06', 'high end luxury bathroom faucets', 'scrape.do')">Open the two pages</a></figcaption>
-        </figure></dd>
-      <dt>Soft poisoning (<a href="https://nozzle.io/research/poisoned-google-serps/" target="_blank" rel="noopener">Nozzle method</a>)</dt>
-      <dd>A provider page is soft poisoned when less than 50% of the domains of the same browser page appear anywhere
-        in the provider SERP (browser pages with at least 3 domains). Example: page 2 of the browser has results
-        from 9 domains; if only 3 of them are anywhere in the 5 provider pages (33%), that provider page is soft
-        poisoned. It is automatic and it also counts a different but still relevant page, so it is a measure of
-        distance from the browser, not a verdict; hard poisoning is the verdict.</dd>
-      <dt>Match</dt>
-      <dd>Title / URL / domain of the organic results shared with the browser, in the top 10 and top 50 (titles:
-        first 30 characters, normalized). Rank diff: the average position difference of the shared results. The
-        browser itself changes from day to day (about 80% of the top 10 titles stay the same), so 100% is not
-        expected.</dd>
-      <dt>Other benchmarks</dt>
-      <dd><ul class="refs">
-        <li><a href="https://nozzle.io/research/poisoned-google-serps/" target="_blank" rel="noopener">Nozzle</a>: the study that named the
-          problem; millions of rank tracker SERPs, each compared with the history of its keyword.</li>
-        <li><a href="https://semji.com/tracker/serp-poisoning" target="_blank" rel="noopener">Semji Poisoned SERP Tracker</a>: daily, seven SERP
-          APIs sent the same searches every morning.</li>
-        <li><a href="https://cloro.dev/blog/google-poisoned-serps/" target="_blank" rel="noopener">cloro</a>: daily numbers from its own
-          monitoring corpus, comparing cloro with other SERP APIs (cloro is itself a provider).</li>
-        <li><a href="https://github.com/HasData/rank-tracker-api-benchmark" target="_blank" rel="noopener">HasData</a>: a one-time comparison of
-          seven APIs on 20 keywords, with two Chrome windows as reference and the raw responses published.</li>
-        <li><a href="https://dataforseo.com/update/detect-and-resolve-poisoned-google-results-with-dataforseo-serp-api" target="_blank" rel="noopener">DataForSEO
-          resolve_poisoned_results</a>: not a benchmark but a fix; it is measured here as dataforseo-rp.</li>
-      </ul></dd>
-      <dt>What is different here</dt>
-      <dd><ul class="refs">
-        <li><b>The reference is a real browser</b>, the same search on the same day, not the keyword history, an
-          agreement between providers or a provider's own baseline.</li>
-        <li><b>5 pages deep</b>: poisoning is more frequent after page 1, so pages 2 to 5 are compared too.</li>
-        <li><b>The meaning is checked, not only the domains</b>: the AI review finds pages that answer a shorter
-          or another search (hard / partial); the domain test (soft) alone also counts relevant pages that differ.</li>
-        <li><b>Several countries and languages</b> (US, UK, France, Germany, Japan, Australia), with the location in the
-          request.</li>
-        <li><b>Every page is public</b>: the pages of every provider and of the browser, as received, with the verdict
-          inside, so any number here can be checked (Downloads).</li>
-      </ul></dd>
-      <dt>Who runs it</dt>
-      <dd>This benchmark is run by <a href="https://www.advancedwebranking.com/" target="_blank" rel="noopener">Advanced Web Ranking</a>, a rank tracker that collects
-        Google results every day for its users. Poisoned pages turn into wrong rankings, so we compare the SERP data
-        sources against a real browser and publish every page, so that anyone can check the numbers.</dd>
-      <dt>Limitations</dt>
-      <dd>Hard and partial are a judgment of the AI review (Claude), kept consistent with the earlier days (a similar page gets the
-        same verdict). Google personalizes and varies its results, so a single page that differs from the browser
-        is expected; the numbers matter over many pages and days (Trend). Pages that a provider did not deliver are
-        not counted.</dd>
-      <dt>How to check</dt>
-      <dd>Every page is kept as received. In Keywords, click a provider to see its page next to the browser page;
-        in Downloads, the archives of every day have all the pages and the parsed results.</dd>
-      <dt>Pages on this site</dt>
-      <dd>The last {{ pageDates.length }} days, shown without scripts. The full pages of every day are in the
-        releases (Downloads).</dd>
-    </dl>
-  </template>
-</main>`,
+  <div v-if="view === 'about'" v-html="methodHtml"></div>
+</main>
+</div>`,
 };
 
 Vue.createApp(App).mount('#app');

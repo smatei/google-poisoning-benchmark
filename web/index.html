@@ -1,5 +1,6 @@
 <!doctype html>
-<html lang="en">
+<!-- template of every page of the site: tools/build.mjs fills the {{...}} fields (one page per view) -->
+<html lang="en" data-root="{{ROOT}}" data-view="{{VIEW}}">
 <head>
 <meta charset="utf-8">
 <!-- Google Tag Manager -->
@@ -12,16 +13,32 @@
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-PGCBS8XC"></script>
 <!-- End Google Tag Manager -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Google Poisoning Benchmark</title>
-<meta name="description" content="Daily benchmark of Google SERP providers against a real browser: hard and soft poisoning, match with the natural search.">
-<link rel="stylesheet" href="style.css">
+<title>{{TITLE}}</title>
+<meta name="description" content="{{DESCRIPTION}}">
+<link rel="canonical" href="{{CANONICAL}}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Google Poisoning Benchmark">
+<meta property="og:title" content="{{TITLE}}">
+<meta property="og:description" content="{{DESCRIPTION}}">
+<meta property="og:url" content="{{CANONICAL}}">
+<meta property="og:image" content="{{SITE}}img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="{{ROOT}}style.css">
 </head>
 <body>
 <!-- Google Tag Manager (noscript) -->
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-PGCBS8XC" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <!-- End Google Tag Manager (noscript) -->
-<div id="app"><p class="loading">Loading…</p></div>
+<!-- the content of this page as plain HTML (search engines, no JavaScript); the app replaces it -->
+<div id="app">
+{{STATIC}}
+</div>
+<script type="application/json" id="views">{{VIEWS_JSON}}</script>
+<template id="part-intro">{{PART_INTRO}}</template>
+<template id="part-method">{{PART_METHOD}}</template>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/vue/3.4.38/vue.global.prod.min.js"></script>
-<script type="module" src="app.js"></script>
+<script type="module" src="{{ROOT}}app.js"></script>
 </body>
 </html>

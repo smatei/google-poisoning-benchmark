@@ -1,0 +1,87 @@
+<dl class="about">
+  <dt>Why</dt>
+  <dd>A SERP API is useful only if its pages are the pages a person gets in Google. When a provider drops part of
+    the keyword, the location or the language, the rankings built on it are wrong, without any error. Google
+    changes its pages often, and the providers change with it, so the comparison is repeated every day.</dd>
+  <dt>Requests</dt>
+  <dd>Every day the same requests (keyword, Google domain, location, language, 5 pages of 10 results) are taken
+    by each provider and by a real browser with a persistent profile per location (the natural search, the
+    reference).</dd>
+  <dt>Hard poisoning</dt>
+  <dd>AI review with Claude of the provider pages whose results miss keyword terms that the browser pages have. A page
+    is <b>hard</b> poisoned when its results match only part of the keyword and the intent of the search is
+    lost (e.g. "erp software for construction" answered with software in general, "check site ranking" with
+    government "check your registration" pages), <b>partial</b> when only a qualifier or the location was
+    dropped and the core is kept (e.g. "high end luxury bathroom faucets" answered with faucets in general,
+    "carports sunshine coast" with carports elsewhere in Australia). Synonyms are not poisoning (e.g. "modern"
+    or "Italian" faucets for "designer faucets"). The verdict is written in the page itself (a red / orange
+    banner and <code>&lt;meta name="awr-benchmark-poisoning"&gt;</code>).
+    <figure class="example">
+      <img src="{{ROOT}}img/example-hard.webp" width="1400" height="555" loading="lazy"
+        alt="defence industry intelligence, page 2: the browser shows defence intelligence pages, the provider shows UK and EU defence policy pages">
+      <figcaption><b class="hardn">Hard</b>: "defence industry intelligence", page 2, 2026-12-06. The browser (left) shows
+        defence intelligence sources (Defence Intelligence, Defence IQ, RAND, Janes); the provider (right) answers
+        with UK and EU defence policy pages: only "defence" was kept, the intent of the search is lost.
+        <a href="{{ROOT}}keywords/?date=2026-12-06&amp;keyword=defence+industry+intelligence&amp;source=scraperapi.com">Open the two pages</a></figcaption>
+    </figure>
+    <figure class="example">
+      <img src="{{ROOT}}img/example-partial.webp" width="1400" height="555" loading="lazy"
+        alt="high end luxury bathroom faucets, page 3: the browser shows luxury faucet brands, the provider shows faucets in general">
+      <figcaption><b class="partialn">Partial</b>: "high end luxury bathroom faucets", page 3, 2026-12-06.
+        The browser shows luxury brands (Phylrich, Perigold, Brizo, Kohler); the provider still shows faucets, but
+        ordinary ones (institutional faucets, a $49 Amazon faucet): "high end luxury" was dropped, the core of the
+        search (bathroom faucets) is kept.
+        <a href="{{ROOT}}keywords/?date=2026-12-06&amp;keyword=high+end+luxury+bathroom+faucets&amp;source=scrape.do">Open the two pages</a></figcaption>
+    </figure></dd>
+  <dt>Soft poisoning (<a href="https://nozzle.io/research/poisoned-google-serps/" target="_blank" rel="noopener">Nozzle method</a>)</dt>
+  <dd>A provider page is soft poisoned when less than 50% of the domains of the same browser page appear anywhere
+    in the provider SERP (browser pages with at least 3 domains). Example: page 2 of the browser has results
+    from 9 domains; if only 3 of them are anywhere in the 5 provider pages (33%), that provider page is soft
+    poisoned. It is automatic and it also counts a different but still relevant page, so it is a measure of
+    distance from the browser, not a verdict; hard poisoning is the verdict.</dd>
+  <dt>Match</dt>
+  <dd>Title / URL / domain of the organic results shared with the browser, in the top 10 and top 50 (titles:
+    first 30 characters, normalized). Rank diff: the average position difference of the shared results. The
+    browser itself changes from day to day (about 80% of the top 10 titles stay the same), so 100% is not
+    expected.</dd>
+  <dt>Other benchmarks</dt>
+  <dd><ul class="refs">
+    <li><a href="https://nozzle.io/research/poisoned-google-serps/" target="_blank" rel="noopener">Nozzle</a>: the study that named the
+      problem; millions of rank tracker SERPs, each compared with the history of its keyword.</li>
+    <li><a href="https://semji.com/tracker/serp-poisoning" target="_blank" rel="noopener">Semji Poisoned SERP Tracker</a>: daily, seven SERP
+      APIs sent the same searches every morning.</li>
+    <li><a href="https://cloro.dev/blog/google-poisoned-serps/" target="_blank" rel="noopener">cloro</a>: daily numbers from its own
+      monitoring corpus, comparing cloro with other SERP APIs (cloro is itself a provider).</li>
+    <li><a href="https://github.com/HasData/rank-tracker-api-benchmark" target="_blank" rel="noopener">HasData</a>: a one-time comparison of
+      seven APIs on 20 keywords, with two Chrome windows as reference and the raw responses published.</li>
+    <li><a href="https://dataforseo.com/update/detect-and-resolve-poisoned-google-results-with-dataforseo-serp-api" target="_blank" rel="noopener">DataForSEO
+      resolve_poisoned_results</a>: not a benchmark but a fix; it is measured here as dataforseo-rp.</li>
+  </ul></dd>
+  <dt>What is different here</dt>
+  <dd><ul class="refs">
+    <li><b>The reference is a real browser</b>, the same search on the same day, not the keyword history, an
+      agreement between providers or a provider's own baseline.</li>
+    <li><b>5 pages deep</b>: poisoning is more frequent after page 1, so pages 2 to 5 are compared too.</li>
+    <li><b>The meaning is checked, not only the domains</b>: the AI review finds pages that answer a shorter
+      or another search (hard / partial); the domain test (soft) alone also counts relevant pages that differ.</li>
+    <li><b>Several countries and languages</b> (US, UK, France, Germany, Japan, Australia), with the location in the
+      request.</li>
+    <li><b>Every page is public</b>: the pages of every provider and of the browser, as received, with the verdict
+      inside, so any number here can be checked (<a href="{{ROOT}}downloads/">Downloads</a>).</li>
+  </ul></dd>
+  <dt>Who runs it</dt>
+  <dd>This benchmark is run by <a href="https://www.advancedwebranking.com/" target="_blank" rel="noopener">Advanced Web Ranking</a>, a rank tracker that collects
+    Google results every day for its users. Poisoned pages turn into wrong rankings, so we compare the SERP data
+    sources against a real browser and publish every page, so that anyone can check the numbers.</dd>
+  <dt>Limitations</dt>
+  <dd>Hard and partial are a judgment of the AI review (Claude), kept consistent with the earlier days (a similar page gets the
+    same verdict). Google personalizes and varies its results, so a single page that differs from the browser
+    is expected; the numbers matter over many pages and days (<a href="{{ROOT}}trend/">Trend</a>). Pages that a provider did not deliver are
+    not counted.</dd>
+  <dt>How to check</dt>
+  <dd>Every page is kept as received. In <a href="{{ROOT}}keywords/">Keywords</a>, click a provider to see its page next to the browser page;
+    in <a href="{{ROOT}}downloads/">Downloads</a>, the archives of every day have all the pages and the parsed results.</dd>
+  <dt>Pages on this site</dt>
+  <dd>The last {{KEEP}} days, shown without scripts. The full pages of every day are in the
+    releases (<a href="{{ROOT}}downloads/">Downloads</a>).</dd>
+</dl>

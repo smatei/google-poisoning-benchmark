@@ -1,7 +1,11 @@
 // Builds the GitHub Pages site (site/) and the release archives (release/) of the google poisoning benchmark
 // from the samples folder of GoogleSearchSamples / GoogleSamplesBenchmark (serpservice).
 //
-//   node tools/build.mjs [date ...] [--samples=D:\_webgit\awr\test-google-samples] [--keep=2] [--no-release]
+//   node tools/build.mjs [date ...] [--samples=D:\_webgit\awr\test-google-samples] [--keep=2] [--no-release] [--web]
+//
+// --web: only the pages of the site (web/ and the statistics), no page zips and no release: for a change of the
+//   texts or of the app, also to look at it locally (python -m http.server 8000 -d site)
+// - site/index.html, site/<view>/index.html, site/sitemap.xml: one page per view, from web/index.html (tools/pages.mjs)
 //
 // - date: the days to (re)build the release archives for; default: the newest day with statistics
 // - site/data/stats/<date>.json: the statistics of every day (stats\<date>.json, written by GoogleSamplesBenchmark)
@@ -19,9 +23,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ZipWriter } from './zip.mjs';
+import { BuildPages } from './pages.mjs';
 
 const kRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const kSite = path.join(kRoot, 'site');
+const kRepo = 'smatei/google-poisoning-benchmark';
 const kRelease = path.join(kRoot, 'release');
 
 // the sources of GoogleSearchSamples.kSources; the other folders (e.g. the organic sources, scraperapi-organic) are
@@ -44,6 +50,7 @@ function ParseArgs() {
     if (arg.startsWith('--samples=')) options.samples = arg.slice(10);
     else if (arg.startsWith('--keep=')) options.keep = Number(arg.slice(7));
     else if (arg === '--no-release') options.release = false;
+    else if (arg === '--web') { options.web = true; options.release = false; }
     else if (arg.startsWith('--max-samples=')) options.maxSamples = Number(arg.slice(14)); // for tests
     else if (kDatePattern.test(arg)) options.dates.push(arg);
     else throw new Error('unknown argument: ' + arg);
@@ -51,9 +58,10 @@ function ParseArgs() {
   return options;
 }
 
-function CopyDir(aFrom, aTo) {
+function CopyDir(aFrom, aTo, aSkip = []) {
   fs.mkdirSync(aTo, { recursive: true });
   for (const entry of fs.readdirSync(aFrom, { withFileTypes: true })) {
+    if (aSkip.includes(entry.name)) continue;
     const from = path.join(aFrom, entry.name);
     const to = path.join(aTo, entry.name);
     if (entry.isDirectory()) CopyDir(from, to);
@@ -151,8 +159,9 @@ function Main() {
     if (!allDates.includes(d)) throw new Error('no statistics for ' + d + ': run GoogleSamplesBenchmark ' + d);
   }
 
-  // the web app
-  CopyDir(path.join(kRoot, 'web'), kSite);
+  // the web app (index.html is the template of the pages, parts/ the texts in them: both used by BuildPages)
+  CopyDir(path.join(kRoot, 'web'), kSite, ['index.html', 'parts']);
+  fs.rmSync(path.join(kSite, 'parts'), { recursive: true, force: true });
 
   // the statistics of every day
   const dataDir = path.join(kSite, 'data');
@@ -168,6 +177,12 @@ function Main() {
   fs.writeFileSync(path.join(dataDir, 'pages.json'), JSON.stringify(pageDates));
   console.log('statistics: ' + allDates.join(', '));
 
+  // the pages of the site, one per view
+  BuildPages({ web: path.join(kRoot, 'web'), site: kSite, keep: options.keep, repo: kRepo,
+    summaries: JSON.parse(fs.readFileSync(path.join(dataDir, 'summary.json'), 'utf8')),
+    stats: JSON.parse(fs.readFileSync(path.join(dataDir, 'stats', allDates[0] + '.json'), 'utf8')) });
+  console.log('pages of the site: ' + kSite);
+
   // the pages of the last days, for the viewer; older days are removed (they stay in the releases)
   const pagesDir = path.join(dataDir, 'pages');
   fs.mkdirSync(pagesDir, { recursive: true });
@@ -178,6 +193,7 @@ function Main() {
     }
   }
   for (const d of pageDates) {
+    if (options.web) break; // the zips stay as they are (the days older than --keep are removed above)
     fs.mkdirSync(path.join(pagesDir, d), { recursive: true });
     // zips of sources no longer published (e.g. a renamed source) are removed
     const expected = SourcesOn(options.samples, d).map((s) => PublicName(s) + '.zip');
@@ -210,7 +226,7 @@ function Main() {
     }
   }
 
-  console.log('\nnext: node tools/publish.mjs ' + releaseDates.join(' '));
+  console.log('\nnext: node tools/publish.mjs ' + (options.web ? '--no-release' : releaseDates.join(' ')));
 }
 
 Main();
