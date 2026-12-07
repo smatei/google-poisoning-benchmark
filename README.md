@@ -41,8 +41,8 @@ Requirements: Node 22+, git, and the GitHub CLI (`gh auth login` once) for the r
    node tools/publish.mjs 2026-11-16
    ```
 
-   `build.mjs` options: `--samples=D:\_webgit\awr\test-google-samples` (default), `--keep=4` (days with pages
-   on the site), `--no-release`. Without a date it builds the newest day.
+   `build.mjs` options: `--samples=D:\_webgit\awr\test-google-samples` (default), `--keep=2` (days with pages
+   on the site, default 2: a day is about 415 MB and GitHub Pages allows 1 GB), `--no-release`. Without a date it builds the newest day.
    A retry of a day: run both again with that date (the site pages and the release are replaced).
 
 GitHub Pages: Settings -> Pages -> Deploy from a branch -> `gh-pages` / `(root)`.
