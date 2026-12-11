@@ -70,7 +70,7 @@ const zips = new Map();
 const OpenZip = (date, source) => {
   const key = date + '/' + source;
   if (!zips.has(key)) {
-    const p = unzip(new RangeReader(`${ROOT}data/pages/${date}/${source}.zip`)).then((z) => z.entries);
+    const p = unzip(new RangeReader(`${ROOT_URL}data/pages/${date}/${source}.zip`)).then((z) => z.entries);
     p.catch(() => zips.delete(key));
     zips.set(key, p);
   }
@@ -96,7 +96,7 @@ const SoftCount = (src) => (src ? src.pages.filter((p) => p.soft).length : 0);
 const App = {
   data() {
     return {
-      VIEWS, TREND_METRICS, repo: kRepo, root: ROOT, introHtml: Part('intro'), methodHtml: Part('method'),
+      VIEWS, TREND_METRICS, repo: kRepo, root: ROOT_URL, introHtml: Part('intro'), methodHtml: Part('method'),
       dates: [], pageDates: [], summaries: [], date: null, stats: null, loading: false, error: null,
       view: document.documentElement.dataset.view || 'overview', trendMetric: 'hardPct', filter: '', onlyHard: false,
       sample: null, provider: null, sampleQuery: '', frameHeight: 900, pages: {},
@@ -139,7 +139,7 @@ const App = {
       if (this.view === 'compare') this.view = 'keywords';
       if (!d) return;
       this.loading = true;
-      try { this.stats = await GetJson(`${ROOT}data/stats/${d}.json`); this.error = null; }
+      try { this.stats = await GetJson(`${ROOT_URL}data/stats/${d}.json`); this.error = null; }
       catch (e) { this.error = 'Cannot load the statistics of ' + d + ': ' + e.message; this.stats = null; }
       this.loading = false;
       this.SaveUrl();
@@ -162,7 +162,7 @@ const App = {
     }
     try {
       [this.dates, this.pageDates, this.summaries] = await Promise.all([
-        GetJson(ROOT + 'data/dates.json'), GetJson(ROOT + 'data/pages.json'), GetJson(ROOT + 'data/summary.json')]);
+        GetJson(ROOT_URL + 'data/dates.json'), GetJson(ROOT_URL + 'data/pages.json'), GetJson(ROOT_URL + 'data/summary.json')]);
     } catch (e) {
       this.error = 'Cannot load the benchmark: ' + e.message;
       return;
