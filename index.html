@@ -1,0 +1,173 @@
+<!doctype html>
+<!-- template of every page of the site: tools/build.mjs fills the {{...}} fields (one page per view) -->
+<html lang="en" data-root="" data-view="overview">
+<head>
+<meta charset="utf-8">
+<!-- Google Tag Manager -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
+</script>
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-PGCBS8XC"></script>
+<!-- End Google Tag Manager -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Google Poisoning Benchmark: Google SERP APIs tested daily against a real browser</title>
+<meta name="description" content="Daily benchmark of Google SERP API providers against a real browser: hard poisoning (AI review), soft poisoning (Nozzle method) and the match of the results, with every page public.">
+<link rel="canonical" href="https://smatei.github.io/google-poisoning-benchmark/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Google Poisoning Benchmark">
+<meta property="og:title" content="Google Poisoning Benchmark: Google SERP APIs tested daily against a real browser">
+<meta property="og:description" content="Daily benchmark of Google SERP API providers against a real browser: hard poisoning (AI review), soft poisoning (Nozzle method) and the match of the results, with every page public.">
+<meta property="og:url" content="https://smatei.github.io/google-poisoning-benchmark/">
+<meta property="og:image" content="https://smatei.github.io/google-poisoning-benchmark/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-PGCBS8XC" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<!-- the content of this page as plain HTML (search engines, no JavaScript); the app replaces it -->
+<div id="app">
+<header class="head static"><div class="head-row">
+  <h1><a class="home" href="./">Google Poisoning Benchmark</a></h1>
+  <nav class="tabs"><a href="" class="on">Overview</a><a href="trend/">Trend</a><a href="keywords/">Keywords</a><a href="downloads/">Downloads</a><a href="method/">Method</a></nav>
+  <span class="powered small">Powered by <a href="https://www.advancedwebranking.com/" target="_blank" rel="noopener">Advanced Web Ranking</a></span>
+</div></header>
+<main class="static">
+<p class="intro lead">Google SERP APIs do not always return what a person sees in Google for the same search.
+  Some answer a shorter query (part of the keyword is ignored), others another location or an older index.
+  For rank tracking and SEO this means wrong positions and wrong competitors. This benchmark runs the same
+  searches every day through each provider and through a real browser, and compares the pages.</p>
+
+<p class="intro">59 requests on 2026-12-11, each compared with the same search in a real browser.
+  <b>Hard</b>: AI review with Claude, the results match only part of the keyword. <b>Soft</b>: less than half of the
+  browser page domains are anywhere in the provider SERP. <b>Match</b>: results shared with the browser.
+  <a href="method/">See more about the method, with examples</a>.</p>
+<h2 class="static-h">SERP API providers on 2026-12-11</h2>
+<div class="scroll-x"><table class="t">
+<thead><tr><th>Provider</th><th>Samples</th><th>Pages</th><th>Hard %</th><th>Samples with hard</th><th>Partial</th>
+<th>Soft %</th><th>Title top 10</th><th>Title top 50</th><th>URL top 10</th><th>Domain top 50</th><th>Rank diff</th></tr></thead>
+<tbody>
+<tr><td class="src">cloro.ai</td><td>58</td><td>288</td><td class="good">0%</td><td>0</td><td>1</td><td class="good">9.8%</td><td class="good">70.3%</td><td>66.3%</td><td>69.8%</td><td>72.5%</td><td>5.1</td></tr>
+<tr><td class="src">pserp-test</td><td>58</td><td>287</td><td class="good">0%</td><td>0</td><td>3</td><td class="good">10.9%</td><td class="good">69.5%</td><td>67.1%</td><td>70.5%</td><td>74.3%</td><td>5.5</td></tr>
+<tr><td class="src">pserp</td><td>54</td><td>255</td><td class="good">0%</td><td>0</td><td>3</td><td class="good">12.3%</td><td class="good">67.8%</td><td>63.5%</td><td>67.8%</td><td>68.6%</td><td>5.3</td></tr>
+<tr><td class="src">dataforseo-rp</td><td>59</td><td>295</td><td class="good">0%</td><td>0</td><td>1</td><td class="good">8.3%</td><td class="good">67.3%</td><td>68%</td><td>70.3%</td><td>75.7%</td><td>6.1</td></tr>
+<tr><td class="src">dat.ai</td><td>59</td><td>290</td><td class="good">0%</td><td>0</td><td>1</td><td class="mid">26.1%</td><td class="good">60.3%</td><td>54.8%</td><td>58.1%</td><td>60.6%</td><td>5.1</td></tr>
+<tr><td class="src">dat.ai-geo</td><td>59</td><td>279</td><td class="good">0%</td><td>0</td><td>4</td><td class="mid">48.9%</td><td class="good">58.3%</td><td>41.5%</td><td>56.6%</td><td>46%</td><td>5</td></tr>
+<tr><td class="src">oxylabs</td><td>59</td><td>281</td><td class="good">0.4%</td><td>1</td><td>3</td><td class="mid">41.6%</td><td class="good">50.8%</td><td>43.8%</td><td>49%</td><td>50.3%</td><td>6.1</td></tr>
+<tr><td class="src">decodo</td><td>58</td><td>282</td><td class="good">0.4%</td><td>1</td><td>4</td><td class="mid">41.6%</td><td class="mid">44%</td><td>44%</td><td>42.8%</td><td>51.7%</td><td>6.8</td></tr>
+<tr><td class="src">scraper.com</td><td>59</td><td>284</td><td class="bad">27.5%</td><td>36</td><td>7</td><td class="bad">71.6%</td><td class="mid">27.5%</td><td>24.7%</td><td>24.4%</td><td>30.9%</td><td>8.1</td></tr>
+<tr><td class="src">scraperapi.com</td><td>59</td><td>291</td><td class="bad">44%</td><td>40</td><td>9</td><td class="bad">88.2%</td><td class="bad">17.5%</td><td>13%</td><td>16.4%</td><td>19.5%</td><td>9</td></tr>
+<tr><td class="src">dataforseo</td><td>59</td><td>295</td><td class="mid">1.7%</td><td>2</td><td>10</td><td class="bad">87.2%</td><td class="bad">12.2%</td><td>14.9%</td><td>9.3%</td><td>23.1%</td><td>11.6</td></tr>
+<tr><td class="src">litescrape.com</td><td>59</td><td>285</td><td class="bad">21.1%</td><td>36</td><td>16</td><td class="bad">90.8%</td><td class="bad">11.9%</td><td>10.8%</td><td>9.3%</td><td>17.9%</td><td>12.2</td></tr>
+<tr><td class="src">litescrape.com-geo</td><td>59</td><td>280</td><td class="good">0.4%</td><td>1</td><td>10</td><td class="bad">88.8%</td><td class="bad">8.1%</td><td>12.9%</td><td>5.8%</td><td>21.6%</td><td>11.3</td></tr>
+<tr><td class="src">scrape.do</td><td>58</td><td>281</td><td class="bad">42.7%</td><td>33</td><td>16</td><td class="bad">97.8%</td><td class="bad">3.6%</td><td>6%</td><td>1.2%</td><td>11.2%</td><td>11.1</td></tr>
+</tbody></table></div>
+<p class="about-awr">This benchmark is run by <a href="https://www.advancedwebranking.com/" target="_blank" rel="noopener">Advanced Web Ranking</a>, a rank tracker that collects Google results every day for its
+  users. Poisoned pages turn into wrong rankings, so we compare the SERP data sources against a real browser and
+  publish every page, so that anyone can check the numbers.</p>
+</main>
+</div>
+<script type="application/json" id="views">[{"key":"overview","label":"Overview","path":"","title":"Google Poisoning Benchmark: Google SERP APIs tested daily against a real browser"},{"key":"trend","label":"Trend","path":"trend/","title":"Trend: SERP poisoning by provider, day by day · Google Poisoning Benchmark"},{"key":"keywords","label":"Keywords","path":"keywords/","title":"Keywords: the pages of each provider next to the browser · Google Poisoning Benchmark"},{"key":"downloads","label":"Downloads","path":"downloads/","title":"Downloads: every page and statistic, every day · Google Poisoning Benchmark"},{"key":"about","label":"Method","path":"method/","title":"Method: how SERP poisoning is measured · Google Poisoning Benchmark"}]</script>
+<template id="part-intro"><p class="intro lead">Google SERP APIs do not always return what a person sees in Google for the same search.
+  Some answer a shorter query (part of the keyword is ignored), others another location or an older index.
+  For rank tracking and SEO this means wrong positions and wrong competitors. This benchmark runs the same
+  searches every day through each provider and through a real browser, and compares the pages.</p>
+</template>
+<template id="part-method"><dl class="about">
+  <dt>Why</dt>
+  <dd>A SERP API is useful only if its pages are the pages a person gets in Google. When a provider drops part of
+    the keyword, the location or the language, the rankings built on it are wrong, without any error. Google
+    changes its pages often, and the providers change with it, so the comparison is repeated every day.</dd>
+  <dt>Requests</dt>
+  <dd>Every day the same requests (keyword, Google domain, location, language, 5 pages of 10 results) are taken
+    by each provider and by a real browser with a persistent profile per location (the natural search, the
+    reference).</dd>
+  <dt>Hard poisoning</dt>
+  <dd>AI review with Claude of the provider pages whose results miss keyword terms that the browser pages have. A page
+    is <b>hard</b> poisoned when its results match only part of the keyword and the intent of the search is
+    lost (e.g. "erp software for construction" answered with software in general, "check site ranking" with
+    government "check your registration" pages), <b>partial</b> when only a qualifier or the location was
+    dropped and the core is kept (e.g. "high end luxury bathroom faucets" answered with faucets in general,
+    "carports sunshine coast" with carports elsewhere in Australia). Synonyms are not poisoning (e.g. "modern"
+    or "Italian" faucets for "designer faucets"). The verdict is written in the page itself (a red / orange
+    banner and <code>&lt;meta name="awr-benchmark-poisoning"&gt;</code>).
+    <figure class="example">
+      <img src="@ROOT@img/example-hard.webp" width="1400" height="555" loading="lazy"
+        alt="defence industry intelligence, page 2: the browser shows defence intelligence pages, the provider shows UK and EU defence policy pages">
+      <figcaption><b class="hardn">Hard</b>: "defence industry intelligence", page 2, 2026-12-06. The browser (left) shows
+        defence intelligence sources (Defence Intelligence, Defence IQ, RAND, Janes); the provider (right) answers
+        with UK and EU defence policy pages: only "defence" was kept, the intent of the search is lost.
+        <a href="@ROOT@keywords/?date=2026-12-06&amp;keyword=defence+industry+intelligence&amp;source=scraperapi.com">Open the two pages</a></figcaption>
+    </figure>
+    <figure class="example">
+      <img src="@ROOT@img/example-partial.webp" width="1400" height="555" loading="lazy"
+        alt="high end luxury bathroom faucets, page 3: the browser shows luxury faucet brands, the provider shows faucets in general">
+      <figcaption><b class="partialn">Partial</b>: "high end luxury bathroom faucets", page 3, 2026-12-06.
+        The browser shows luxury brands (Phylrich, Perigold, Brizo, Kohler); the provider still shows faucets, but
+        ordinary ones (institutional faucets, a $49 Amazon faucet): "high end luxury" was dropped, the core of the
+        search (bathroom faucets) is kept.
+        <a href="@ROOT@keywords/?date=2026-12-06&amp;keyword=high+end+luxury+bathroom+faucets&amp;source=scrape.do">Open the two pages</a></figcaption>
+    </figure></dd>
+  <dt>Soft poisoning (<a href="https://nozzle.io/research/poisoned-google-serps/" target="_blank" rel="noopener">Nozzle method</a>)</dt>
+  <dd>A provider page is soft poisoned when less than 50% of the domains of the same browser page appear anywhere
+    in the provider SERP (browser pages with at least 3 domains). Example: page 2 of the browser has results
+    from 9 domains; if only 3 of them are anywhere in the 5 provider pages (33%), that provider page is soft
+    poisoned. It is automatic and it also counts a different but still relevant page, so it is a measure of
+    distance from the browser, not a verdict; hard poisoning is the verdict.</dd>
+  <dt>Match</dt>
+  <dd>Title / URL / domain of the organic results shared with the browser, in the top 10 and top 50 (titles:
+    first 30 characters, normalized). Rank diff: the average position difference of the shared results. The
+    browser itself changes from day to day (about 80% of the top 10 titles stay the same), so 100% is not
+    expected.</dd>
+  <dt>Other benchmarks</dt>
+  <dd><ul class="refs">
+    <li><a href="https://nozzle.io/research/poisoned-google-serps/" target="_blank" rel="noopener">Nozzle</a>: the study that named the
+      problem; millions of rank tracker SERPs, each compared with the history of its keyword.</li>
+    <li><a href="https://semji.com/tracker/serp-poisoning" target="_blank" rel="noopener">Semji Poisoned SERP Tracker</a>: daily, seven SERP
+      APIs sent the same searches every morning.</li>
+    <li><a href="https://cloro.dev/blog/google-poisoned-serps/" target="_blank" rel="noopener">cloro</a>: daily numbers from its own
+      monitoring corpus, comparing cloro with other SERP APIs (cloro is itself a provider).</li>
+    <li><a href="https://github.com/HasData/rank-tracker-api-benchmark" target="_blank" rel="noopener">HasData</a>: a one-time comparison of
+      seven APIs on 20 keywords, with two Chrome windows as reference and the raw responses published.</li>
+    <li><a href="https://dataforseo.com/update/detect-and-resolve-poisoned-google-results-with-dataforseo-serp-api" target="_blank" rel="noopener">DataForSEO
+      resolve_poisoned_results</a>: not a benchmark but a fix; it is measured here as dataforseo-rp.</li>
+  </ul></dd>
+  <dt>What is different here</dt>
+  <dd><ul class="refs">
+    <li><b>The reference is a real browser</b>, the same search on the same day, not the keyword history, an
+      agreement between providers or a provider's own baseline.</li>
+    <li><b>5 pages deep</b>: poisoning is more frequent after page 1, so pages 2 to 5 are compared too.</li>
+    <li><b>The meaning is checked, not only the domains</b>: the AI review finds pages that answer a shorter
+      or another search (hard / partial); the domain test (soft) alone also counts relevant pages that differ.</li>
+    <li><b>Several countries and languages</b> (US, UK, France, Germany, Japan, Australia), with the location in the
+      request.</li>
+    <li><b>Every page is public</b>: the pages of every provider and of the browser, as received, with the verdict
+      inside, so any number here can be checked (<a href="@ROOT@downloads/">Downloads</a>).</li>
+  </ul></dd>
+  <dt>Who runs it</dt>
+  <dd>This benchmark is run by <a href="https://www.advancedwebranking.com/" target="_blank" rel="noopener">Advanced Web Ranking</a>, a rank tracker that collects
+    Google results every day for its users. Poisoned pages turn into wrong rankings, so we compare the SERP data
+    sources against a real browser and publish every page, so that anyone can check the numbers.</dd>
+  <dt>Limitations</dt>
+  <dd>Hard and partial are a judgment of the AI review (Claude), kept consistent with the earlier days (a similar page gets the
+    same verdict). Google personalizes and varies its results, so a single page that differs from the browser
+    is expected; the numbers matter over many pages and days (<a href="@ROOT@trend/">Trend</a>). Pages that a provider did not deliver are
+    not counted.</dd>
+  <dt>How to check</dt>
+  <dd>Every page is kept as received. In <a href="@ROOT@keywords/">Keywords</a>, click a provider to see its page next to the browser page;
+    in <a href="@ROOT@downloads/">Downloads</a>, the archives of every day have all the pages and the parsed results.</dd>
+  <dt>Pages on this site</dt>
+  <dd>The last 2 days, shown without scripts. The full pages of every day are in the
+    releases (<a href="@ROOT@downloads/">Downloads</a>).</dd>
+</dl>
+</template>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/vue/3.4.38/vue.global.prod.min.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
