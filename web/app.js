@@ -21,6 +21,7 @@ const Part = (name) => { const t = document.getElementById('part-' + name); retu
 const ViewOf = (key) => VIEWS.find((v) => v.key === key) || VIEWS[0];
 
 const TREND_METRICS = [
+  { key: 'score', label: 'Score (0-100, higher is better)' },
   { key: 'hardPct', label: 'Hard poisoning % (pages)' },
   { key: 'softPct', label: 'Soft poisoning % (pages)' },
   { key: 'title10', label: 'Title match top 10 %' },
@@ -79,6 +80,30 @@ const OpenZip = (date, source) => {
 
 const pct = (a, b) => (b ? Math.round((a * 1000) / b) / 10 : 0);
 
+/**
+ * The score of a provider (0-100, higher is better; the default order of the overview): the results shared with the
+ * browser, page 1 exactly (URL top 10) and the 5 pages (domain top 50), times the share of the pages that are not
+ * poisoned (a hard page counts as wrong, a partial page as half wrong). See the method page.
+ */
+const Score = (aMatch, aPages, aHard, aPartial) => {
+  if (!aPages) return 0;
+  const clean = Math.max(0, 1 - aHard / aPages - aPartial / (2 * aPages));
+  return Math.round(((aMatch.url10 || 0) + (aMatch.domain50 || 0)) / 2 * clean * 10) / 10;
+};
+
+// the overview columns: key, label and the order of the first click (1 ascending, -1 descending: the best first);
+// no key: not sortable
+const OVERVIEW_COLUMNS = [
+  { key: 'source', label: 'Provider', dir: 1 }, { key: 'score', label: 'Score', dir: -1 },
+  { key: 'samples', label: 'Samples', dir: -1 }, { key: 'pages', label: 'Pages', dir: -1 },
+  { key: 'hardPct', label: 'Hard %', dir: 1 }, { label: 'Hard by page' },
+  { key: 'samplesHard', label: 'Samples with hard', dir: 1 }, { key: 'partial', label: 'Partial', dir: 1 },
+  { key: 'softPct', label: 'Soft %', dir: 1 }, { label: 'Soft by page' },
+  { key: 'title10', label: 'Title top 10', dir: -1 }, { key: 'title50', label: 'Title top 50', dir: -1 },
+  { key: 'url10', label: 'URL top 10', dir: -1 }, { key: 'domain50', label: 'Domain top 50', dir: -1 },
+  { key: 'rankDiff', label: 'Rank diff', dir: 1 },
+];
+
 const Summarize = (s) => {
   if (!s) return null;
   const m = s.match || {};
@@ -86,7 +111,7 @@ const Summarize = (s) => {
     samples: s.samples, pages: s.pages, hard: s.hard, hardPct: pct(s.hard, s.pages), hardByPage: s.hardByPage || [],
     partial: s.partial, samplesHard: s.samplesHardPoisoned, softPct: pct(s.soft, s.softCounted),
     softByPage: s.softByPage || [], title10: m.title10 || 0, title50: m.title50 || 0, url10: m.url10 || 0,
-    domain50: m.domain50 || 0, rankDiff: m.rankDiff || 0,
+    domain50: m.domain50 || 0, rankDiff: m.rankDiff || 0, score: Score(m, s.pages, s.hard, s.partial || 0),
   };
 };
 
@@ -96,17 +121,21 @@ const SoftCount = (src) => (src ? src.pages.filter((p) => p.soft).length : 0);
 const App = {
   data() {
     return {
-      VIEWS, TREND_METRICS, repo: kRepo, root: ROOT_URL, introHtml: Part('intro'), methodHtml: Part('method'),
+      VIEWS, TREND_METRICS, OVERVIEW_COLUMNS, sortKey: 'score', sortDir: -1, repo: kRepo, root: ROOT_URL, introHtml: Part('intro'), methodHtml: Part('method'),
       dates: [], pageDates: [], summaries: [], date: null, stats: null, loading: false, error: null,
-      view: document.documentElement.dataset.view || 'overview', trendMetric: 'hardPct', filter: '', onlyHard: false,
+      view: document.documentElement.dataset.view || 'overview', trendMetric: 'score', filter: '', onlyHard: false,
       sample: null, provider: null, sampleQuery: '', frameHeight: 900, pages: {},
     };
   },
   computed: {
     providers() { return this.stats ? this.stats.sources.filter(IsShown) : []; },
     overviewRows() {
+      const key = this.sortKey;
+      const dir = this.sortDir;
       return this.providers.map((p) => ({ source: p, ...Summarize(this.stats.summary[p]) }))
-        .filter((r) => r.pages !== undefined).sort((a, b) => b.title10 - a.title10);
+        .filter((r) => r.pages !== undefined)
+        .sort((a, b) => (key === 'source' ? a.source.localeCompare(b.source) : a[key] - b[key]) * dir
+          || b.score - a.score);
     },
     trendProviders() {
       const set = new Set();
@@ -239,6 +268,13 @@ const App = {
       this.ApplyUrl(url.href).then(() => window.scrollTo(0, 0));
     },
     IsView(key) { return this.view === key || (key === 'keywords' && this.view === 'compare'); },
+    /** A click on a column header: sort by it, the best first; a second click reverses the order. */
+    SortBy(column) {
+      if (!column.key) return;
+      if (this.sortKey === column.key) this.sortDir = -this.sortDir;
+      else { this.sortKey = column.key; this.sortDir = column.dir; }
+    },
+    SortMark(column) { return column.key === this.sortKey ? (this.sortDir > 0 ? ' ▲' : ' ▼') : ''; },
     TrendValue(t, p) { const s = Summarize(t.summary[p]); return s ? s[this.trendMetric] : null; },
     OpenCompare(s, p) {
       this.provider = p && this.providers.includes(p) ? p : this.providers[0];
@@ -348,16 +384,19 @@ const App = {
       browser (natural search). <b>Hard</b>: AI review with Claude, the results match only part of the keyword (partial: a
       qualifier or the location was dropped). <b>Soft</b> (<a href="https://nozzle.io/research/poisoned-google-serps/" target="_blank" rel="noopener">Nozzle</a>): less than half of the browser page domains are
       anywhere in the provider SERP. <b>Match</b>: results shared with the browser. Green is good, red is bad; click a
-      provider in Keywords to compare its pages with the browser.
+      provider in Keywords to compare its pages with the browser. <b>Score</b> (0-100, the default order): the
+      results shared with the browser (URL top 10 and domain top 50), times the share of the pages that are not
+      poisoned; click a column header to sort by it.
       <a :href="Href('about')">See more about the method, with examples</a>.</p>
     <div class="scroll-x"><table class="t">
       <thead><tr>
-        <th>Provider</th><th>Samples</th><th>Pages</th><th>Hard %</th><th>Hard by page</th><th>Samples with hard</th>
-        <th>Partial</th><th>Soft %</th><th>Soft by page</th><th>Title top 10</th><th>Title top 50</th>
-        <th>URL top 10</th><th>Domain top 50</th><th>Rank diff</th>
+        <th v-for="c in OVERVIEW_COLUMNS" :key="c.label" :class="{ sort: c.key, on: c.key && c.key === sortKey }"
+          :aria-sort="c.key === sortKey ? (sortDir > 0 ? 'ascending' : 'descending') : undefined"
+          @click="SortBy(c)">{{ c.label }}{{ SortMark(c) }}</th>
       </tr></thead>
       <tbody><tr v-for="r in overviewRows" :key="r.source">
-        <td class="src">{{ r.source }}</td><td>{{ r.samples }}</td><td>{{ r.pages }}</td>
+        <td class="src">{{ r.source }}</td><td :class="Level(r.score, 60, 30)"><b>{{ r.score }}</b></td>
+        <td>{{ r.samples }}</td><td>{{ r.pages }}</td>
         <td :class="Level(r.hardPct, 1, 10)">{{ r.hardPct }}% <span class="muted small">({{ r.hard }})</span></td>
         <td class="muted">{{ r.hardByPage.join(' · ') }}</td><td>{{ r.samplesHard }}</td><td>{{ r.partial }}</td>
         <td :class="Level(r.softPct, 15, 50)">{{ r.softPct }}%</td><td class="muted">{{ r.softByPage.join(' · ') }}</td>

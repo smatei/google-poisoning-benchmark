@@ -44,6 +44,17 @@
     first 30 characters, normalized). Rank diff: the average position difference of the shared results. The
     browser itself changes from day to day (about 80% of the top 10 titles stay the same), so 100% is not
     expected.</dd>
+  <dt>Score</dt>
+  <dd>One number per provider and day, from 0 to 100 (higher is better), the default order of the overview:
+    <code>score = (URL top 10 + domain top 50) / 2 &times; (1 &minus; hard % &minus; partial % / 2)</code>.
+    The first part is how much of the browser results the provider has: page 1 exactly (the URLs of the top 10)
+    and all 5 pages (the domains of the top 50), because poisoning is more frequent after page 1. The second part
+    is the share of the pages that are not poisoned: a hard page counts as wrong, a partial page as half wrong.
+    Example: 70% URL top 10 and 60% domain top 50, with 10% hard and 4% partial pages, give
+    65 &times; (1 &minus; 0.10 &minus; 0.02) = 57.2. Title match is not in the score: titles differ between
+    providers (cut, language) and they can match even when the pages are wrong; soft poisoning is not in it
+    either, it is computed from the same domains. Any column of the overview can be sorted by a click on its
+    header, and the score of every day is in <a href="{{ROOT}}trend/">Trend</a>.</dd>
   <dt>Other benchmarks</dt>
   <dd><ul class="refs">
     <li><a href="https://nozzle.io/research/poisoned-google-serps/" target="_blank" rel="noopener">Nozzle</a>: the study that named the

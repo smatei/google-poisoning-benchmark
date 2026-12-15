@@ -80,3 +80,7 @@ b.partialn { color: var(--partial); }
 .static nav.tabs { margin: 0 0 0 4px; }
 .static .t td, .static .t th { white-space: nowrap; }
 .static-h { font-size: 16px; margin: 16px 0 8px; }
+/* the sortable overview columns */
+table.t th.sort { cursor: pointer; user-select: none; }
+table.t th.sort:hover { color: var(--accent); }
+table.t th.on { color: var(--accent); }

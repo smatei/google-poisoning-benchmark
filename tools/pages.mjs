@@ -40,6 +40,10 @@ const Level = (value, good, bad) => {
   return value >= good ? 'good' : value <= bad ? 'bad' : 'mid';
 };
 const Shown = (summary) => Object.keys(summary).filter((s) => s !== 'browser');
+// the score of a provider, the same as Score in web/app.js (see the method page)
+const Score = (m, pages, hard, partial) => (pages
+  ? Math.round(((m.url10 || 0) + (m.domain50 || 0)) / 2 * Math.max(0, 1 - hard / pages - partial / (2 * pages)) * 10) / 10
+  : 0);
 
 function OverviewRows(summary) {
   return Shown(summary).map((source) => {
@@ -48,8 +52,8 @@ function OverviewRows(summary) {
     return { source, samples: s.samples, pages: s.pages, hard: s.hard, hardPct: pct(s.hard, s.pages),
       samplesHard: s.samplesHardPoisoned, partial: s.partial, softPct: pct(s.soft, s.softCounted),
       title10: m.title10 || 0, title50: m.title50 || 0, url10: m.url10 || 0, domain50: m.domain50 || 0,
-      rankDiff: m.rankDiff || 0 };
-  }).filter((r) => r.pages !== undefined).sort((a, b) => b.title10 - a.title10);
+      rankDiff: m.rankDiff || 0, score: Score(m, s.pages, s.hard, s.partial || 0) };
+  }).filter((r) => r.pages !== undefined).sort((a, b) => b.score - a.score);
 }
 
 function Header(aView, aRoot) {
@@ -64,7 +68,8 @@ function Header(aView, aRoot) {
 
 function StaticOverview(aCtx) {
   const { newest, stats, parts, root } = aCtx;
-  const rows = OverviewRows(stats.summary).map((r) => `<tr><td class="src">${Esc(r.source)}</td><td>${r.samples}</td>`
+  const rows = OverviewRows(stats.summary).map((r) => `<tr><td class="src">${Esc(r.source)}</td>`
+    + `<td class="${Level(r.score, 60, 30)}"><b>${r.score}</b></td><td>${r.samples}</td>`
     + `<td>${r.pages}</td><td class="${Level(r.hardPct, 1, 10)}">${r.hardPct}%</td><td>${r.samplesHard}</td>`
     + `<td>${r.partial}</td><td class="${Level(r.softPct, 15, 50)}">${r.softPct}%</td>`
     + `<td class="${Level(r.title10, 50, 20)}">${r.title10}%</td><td>${r.title50}%</td><td>${r.url10}%</td>`
@@ -73,10 +78,12 @@ function StaticOverview(aCtx) {
 <p class="intro">${stats.samples.length} requests on ${newest}, each compared with the same search in a real browser.
   <b>Hard</b>: AI review with Claude, the results match only part of the keyword. <b>Soft</b>: less than half of the
   browser page domains are anywhere in the provider SERP. <b>Match</b>: results shared with the browser.
+  <b>Score</b> (0-100, the order of the table): the results shared with the browser (URL top 10 and domain top 50),
+  times the share of the pages that are not poisoned.
   <a href="${root}method/">See more about the method, with examples</a>.</p>
 <h2 class="static-h">SERP API providers on ${newest}</h2>
 <div class="scroll-x"><table class="t">
-<thead><tr><th>Provider</th><th>Samples</th><th>Pages</th><th>Hard %</th><th>Samples with hard</th><th>Partial</th>
+<thead><tr><th>Provider</th><th>Score</th><th>Samples</th><th>Pages</th><th>Hard %</th><th>Samples with hard</th><th>Partial</th>
 <th>Soft %</th><th>Title top 10</th><th>Title top 50</th><th>URL top 10</th><th>Domain top 50</th><th>Rank diff</th></tr></thead>
 <tbody>
 ${rows}
