@@ -20,13 +20,18 @@ const ROOT_URL = new URL(ROOT || './', location.href).href;
 const Part = (name) => { const t = document.getElementById('part-' + name); return t ? t.innerHTML.replace(/@ROOT@/g, ROOT_URL) : ''; };
 const ViewOf = (key) => VIEWS.find((v) => v.key === key) || VIEWS[0];
 
+// the match of the organic results is in the top 50 (5 pages) until 2026-12-15, in the top 30 (3 pages) from
+// 2026-12-16: Google asks to sign in from page 4; the stats keep the keys *50, with "top" = 30 or 50
+const TOP_30_FROM = '2026-12-16';
+const TopOf = (aStats) => (aStats && aStats.top) || 50;
+
 const TREND_METRICS = [
   { key: 'score', label: 'Score (0-100, higher is better)' },
   { key: 'hardPct', label: 'Hard poisoning % (pages)' },
   { key: 'softPct', label: 'Soft poisoning % (pages)' },
   { key: 'title10', label: 'Title match top 10 %' },
-  { key: 'title50', label: 'Title match top 50 %' },
-  { key: 'domain50', label: 'Domain match top 50 %' },
+  { key: 'title50', label: `Title match top 50 % (top 30 from ${TOP_30_FROM})` },
+  { key: 'domain50', label: `Domain match top 50 % (top 30 from ${TOP_30_FROM})` },
 ];
 
 const GetJson = async (url) => {
@@ -82,7 +87,8 @@ const pct = (a, b) => (b ? Math.round((a * 1000) / b) / 10 : 0);
 
 /**
  * The score of a provider (0-100, higher is better; the default order of the overview): the results shared with the
- * browser, page 1 exactly (URL top 10) and the 5 pages (domain top 50), times the share of the pages that are not
+ * browser, page 1 exactly (URL top 10) and all the pages (domain top 50, top 30 from 2026-12-16), times the share of
+ * the pages that are not
  * poisoned (a hard page counts as wrong, a partial page as half wrong). See the method page.
  */
 const Score = (aMatch, aPages, aHard, aPartial) => {
@@ -200,7 +206,9 @@ const App = {
     await this.ApplyUrl(location.href);
   },
   methods: {
-    Summarize, Count, SoftCount, IsShown,
+    Summarize, Count, SoftCount, IsShown, TopOf,
+    /** A label with "top 50" for the top of the day: top 30 from 2026-12-16. */
+    TopLabel(aLabel) { return aLabel.replace('top 50', 'top ' + TopOf(this.stats)); },
     /** The url of a view: <root><view path>?date=...&keyword=...&source=... (the date only when not the newest). */
     UrlOf(view, date, keyword, source) {
       const url = new URL(ViewOf(view === 'compare' ? 'keywords' : view).path, ROOT_URL);
@@ -385,14 +393,14 @@ const App = {
       qualifier or the location was dropped). <b>Soft</b> (<a href="https://nozzle.io/research/poisoned-google-serps/" target="_blank" rel="noopener">Nozzle</a>): less than half of the browser page domains are
       anywhere in the provider SERP. <b>Match</b>: results shared with the browser. Green is good, red is bad; click a
       provider in Keywords to compare its pages with the browser. <b>Score</b> (0-100, the default order): the
-      results shared with the browser (URL top 10 and domain top 50), times the share of the pages that are not
-      poisoned; click a column header to sort by it.
+      results shared with the browser (URL top 10 and domain top {{ TopOf(stats) }}), times the share of the pages
+      that are not poisoned; click a column header to sort by it.
       <a :href="Href('about')">See more about the method, with examples</a>.</p>
     <div class="scroll-x"><table class="t">
       <thead><tr>
         <th v-for="c in OVERVIEW_COLUMNS" :key="c.label" :class="{ sort: c.key, on: c.key && c.key === sortKey }"
           :aria-sort="c.key === sortKey ? (sortDir > 0 ? 'ascending' : 'descending') : undefined"
-          @click="SortBy(c)">{{ c.label }}{{ SortMark(c) }}</th>
+          @click="SortBy(c)">{{ TopLabel(c.label) }}{{ SortMark(c) }}</th>
       </tr></thead>
       <tbody><tr v-for="r in overviewRows" :key="r.source">
         <td class="src">{{ r.source }}</td><td :class="Level(r.score, 60, 30)"><b>{{ r.score }}</b></td>

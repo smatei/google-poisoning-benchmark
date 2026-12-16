@@ -68,6 +68,8 @@ function Header(aView, aRoot) {
 
 function StaticOverview(aCtx) {
   const { newest, stats, parts, root } = aCtx;
+  // the match in the top 50 (5 pages) until 2026-12-15, top 30 (3 pages) from 2026-12-16 (sign in from page 4)
+  const top = stats.top || 50;
   const rows = OverviewRows(stats.summary).map((r) => `<tr><td class="src">${Esc(r.source)}</td>`
     + `<td class="${Level(r.score, 60, 30)}"><b>${r.score}</b></td><td>${r.samples}</td>`
     + `<td>${r.pages}</td><td class="${Level(r.hardPct, 1, 10)}">${r.hardPct}%</td><td>${r.samplesHard}</td>`
@@ -78,13 +80,13 @@ function StaticOverview(aCtx) {
 <p class="intro">${stats.samples.length} requests on ${newest}, each compared with the same search in a real browser.
   <b>Hard</b>: AI review with Claude, the results match only part of the keyword. <b>Soft</b>: less than half of the
   browser page domains are anywhere in the provider SERP. <b>Match</b>: results shared with the browser.
-  <b>Score</b> (0-100, the order of the table): the results shared with the browser (URL top 10 and domain top 50),
+  <b>Score</b> (0-100, the order of the table): the results shared with the browser (URL top 10 and domain top ${top}),
   times the share of the pages that are not poisoned.
   <a href="${root}method/">See more about the method, with examples</a>.</p>
 <h2 class="static-h">SERP API providers on ${newest}</h2>
 <div class="scroll-x"><table class="t">
 <thead><tr><th>Provider</th><th>Score</th><th>Samples</th><th>Pages</th><th>Hard %</th><th>Samples with hard</th><th>Partial</th>
-<th>Soft %</th><th>Title top 10</th><th>Title top 50</th><th>URL top 10</th><th>Domain top 50</th><th>Rank diff</th></tr></thead>
+<th>Soft %</th><th>Title top 10</th><th>Title top ${top}</th><th>URL top 10</th><th>Domain top ${top}</th><th>Rank diff</th></tr></thead>
 <tbody>
 ${rows}
 </tbody></table></div>
