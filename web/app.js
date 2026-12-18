@@ -34,6 +34,26 @@ const TREND_METRICS = [
   { key: 'domain50', label: `Domain match top 50 % (top 30 from ${TOP_30_FROM})` },
 ];
 
+// the time ranges of the trend charts (days back from the newest day, 0 = all) and the default (2 weeks)
+const TREND_RANGES = [
+  { days: 7, label: '7 days' }, { days: 14, label: '2 weeks' }, { days: 30, label: '1 month' },
+  { days: 90, label: '3 months' }, { days: 0, label: 'All' },
+];
+const TREND_DEFAULT_DAYS = 14;
+// the trend metrics where lower is better (the charts are sorted best first)
+const TREND_LOWER_BETTER = ['hardPct', 'softPct'];
+// the geometry of a trend chart (viewBox units): width, height, left (y labels), right, top, bottom (x labels)
+const TREND_G = { W: 300, H: 120, L: 30, R: 8, T: 8, B: 18 };
+// the combined chart (every provider in gray, up to TREND_MAX_PICKS highlighted with a color and a label at the end)
+const TREND_C = { W: 1000, H: 330, L: 36, R: 170, T: 12, B: 24 };
+const TREND_MAX_PICKS = 4;
+
+/** A round top for the y axis of the trend charts (0 to top), the same for every chart. */
+const NiceTop = (aMax) => {
+  const step = aMax <= 10 ? 2 : aMax <= 25 ? 5 : aMax <= 50 ? 10 : 20;
+  return Math.max(step, Math.ceil(aMax / step) * step);
+};
+
 const GetJson = async (url) => {
   const r = await fetch(url, { cache: 'no-cache' });
   if (!r.ok) throw new Error(r.status + ' ' + url);
@@ -127,9 +147,9 @@ const SoftCount = (src) => (src ? src.pages.filter((p) => p.soft).length : 0);
 const App = {
   data() {
     return {
-      VIEWS, TREND_METRICS, OVERVIEW_COLUMNS, sortKey: 'score', sortDir: -1, repo: kRepo, root: ROOT_URL, introHtml: Part('intro'), methodHtml: Part('method'), providersHtml: Part('providers'),
+      VIEWS, TREND_METRICS, TREND_RANGES, G: TREND_G, C: TREND_C, TREND_MAX_PICKS, OVERVIEW_COLUMNS, sortKey: 'score', sortDir: -1, repo: kRepo, root: ROOT_URL, introHtml: Part('intro'), methodHtml: Part('method'), providersHtml: Part('providers'),
       dates: [], pageDates: [], summaries: [], date: null, stats: null, loading: false, error: null,
-      view: document.documentElement.dataset.view || 'overview', trendMetric: 'score', filter: '', onlyHard: false,
+      view: document.documentElement.dataset.view || 'overview', trendMetric: 'score', trendRange: TREND_DEFAULT_DAYS, trendHover: null, trendHot: null, trendPicked: null, filter: '', onlyHard: false,
       sample: null, provider: null, sampleQuery: '', frameHeight: 900, pages: {},
     };
   },
@@ -142,6 +162,99 @@ const App = {
         .filter((r) => r.pages !== undefined)
         .sort((a, b) => (key === 'source' ? a.source.localeCompare(b.source) : a[key] - b[key]) * dir
           || b.score - a.score);
+    },
+    /** The days of the trend in the selected range (calendar days back from the newest day). */
+    trendDays() {
+      const n = this.summaries.length;
+      if (!n || !this.trendRange) return this.summaries;
+      const newest = new Date(this.summaries[n - 1].date + 'T00:00:00Z');
+      const from = new Date(newest.getTime() - (this.trendRange - 1) * 86400000).toISOString().slice(0, 10);
+      return this.summaries.filter((t) => t.date >= from);
+    },
+    trendLowerBetter() { return TREND_LOWER_BETTER.includes(this.trendMetric); },
+    /** The y axis of every trend chart: 0 to a round top over all the providers, so the charts compare. */
+    trendTop() {
+      let max = 0;
+      this.trendDays.forEach((t) => this.trendProviders.forEach((p) => {
+        const v = this.TrendValue(t, p);
+        if (v !== null && v > max) max = v;
+      }));
+      return NiceTop(max);
+    },
+    trendTicks() { return [0, this.trendTop / 2, this.trendTop]; },
+    /** One small chart per provider: the line (broken where a day is missing), the last point; best first. */
+    trendCharts() {
+      const charts = this.trendProviders.map((p) => {
+        const values = this.trendDays.map((t) => this.TrendValue(t, p));
+        let path = '';
+        let open = false;
+        const dots = [];
+        values.forEach((v, i) => {
+          if (v === null) { open = false; return; }
+          const alone = (i === 0 || values[i - 1] === null) && (i === values.length - 1 || values[i + 1] === null);
+          if (alone) dots.push({ x: this.TX(i), y: this.TY(v) });
+          path += (open ? 'L' : 'M') + this.TX(i).toFixed(1) + ' ' + this.TY(v).toFixed(1);
+          open = true;
+        });
+        let last = values.length - 1;
+        while (last >= 0 && values[last] === null) last--;
+        return { p, values, path, dots, last: last < 0 ? null : { i: last, v: values[last] } };
+      }).filter((c) => c.last);
+      const dir = this.trendLowerBetter ? 1 : -1;
+      return charts.sort((a, b) => (a.last.v - b.last.v) * dir || a.p.localeCompare(b.p));
+    },
+    /** The highlighted providers and their color slot (1..TREND_MAX_PICKS, kept while picked: the color follows the
+     * provider); by default the best 3 by the score of the newest day. */
+    picks() {
+      if (this.trendPicked) return this.trendPicked;
+      const n = this.summaries.length;
+      if (!n) return {};
+      const newest = this.summaries[n - 1].summary;
+      const best = Object.keys(newest).filter(IsShown).map((p) => ({ p, s: Summarize(newest[p]) }))
+        .filter((x) => x.s && x.s.pages).sort((a, b) => b.s.score - a.s.score).slice(0, 3);
+      return Object.fromEntries(best.map((x, i) => [x.p, i + 1]));
+    },
+    /** The lines of the combined chart: every provider, in TREND_C units. */
+    comboLines() {
+      return this.trendCharts.map((c) => {
+        let path = '';
+        let open = false;
+        c.values.forEach((v, i) => {
+          if (v === null) { open = false; return; }
+          path += (open ? 'L' : 'M') + this.TX(i, TREND_C).toFixed(1) + ' ' + this.TY(v, TREND_C).toFixed(1);
+          open = true;
+        });
+        return { p: c.p, path, values: c.values, last: c.last };
+      });
+    },
+    /** The labels at the end of the highlighted lines (and of the line under the mouse), moved apart vertically. */
+    comboLabels() {
+      const labels = this.comboLines.filter((l) => l.p in this.picks || l.p === this.trendHot).map((l) => ({
+        p: l.p, x: this.TX(l.last.i, TREND_C), y: this.TY(l.last.v, TREND_C), value: this.Fmt(l.last.v),
+        color: l.p in this.picks ? this.SlotColor(l.p) : 'var(--fg)',
+      })).sort((a, b) => a.y - b.y);
+      const gap = 15;
+      labels.forEach((l, i) => { l.ly = i ? Math.max(l.y, labels[i - 1].ly + gap) : l.y; });
+      const bottom = TREND_C.H - TREND_C.B;
+      for (let i = labels.length - 1; i >= 0; i--) {
+        const max = i === labels.length - 1 ? bottom : labels[i + 1].ly - gap;
+        if (labels[i].ly > max) labels[i].ly = max;
+      }
+      return labels;
+    },
+    /** About 6 dates under the combined chart. */
+    comboXTicks() {
+      const n = this.trendDays.length;
+      if (n < 2) return n ? [0] : [];
+      const k = Math.min(n - 1, 6);
+      return [...new Set(Array.from({ length: k + 1 }, (_, j) => Math.round((j * (n - 1)) / k)))];
+    },
+    /** The values of every provider on the day under the mouse, best first. */
+    comboTip() {
+      if (this.trendHover === null) return [];
+      const dir = this.trendLowerBetter ? 1 : -1;
+      return this.comboLines.map((l) => ({ p: l.p, v: l.values[this.trendHover] })).filter((r) => r.v !== null)
+        .sort((a, b) => (a.v - b.v) * dir || a.p.localeCompare(b.p));
     },
     trendProviders() {
       const set = new Set();
@@ -284,6 +397,47 @@ const App = {
     },
     SortMark(column) { return column.key === this.sortKey ? (this.sortDir > 0 ? ' ▲' : ' ▼') : ''; },
     TrendValue(t, p) { const s = Summarize(t.summary[p]); return s ? s[this.trendMetric] : null; },
+    /** x of day i of the trend range, y of a value (TREND_G units). */
+    TX(i, g = TREND_G) {
+      const n = this.trendDays.length;
+      const w = g.W - g.L - g.R;
+      return g.L + (n < 2 ? w / 2 : (i * w) / (n - 1));
+    },
+    TY(v, g = TREND_G) { return g.T + (g.H - g.T - g.B) * (1 - v / this.trendTop); },
+    /** The day under the mouse, the same in every chart (crosshair). */
+    TrendMove(e, g = TREND_G) {
+      const n = this.trendDays.length;
+      const r = e.currentTarget.getBoundingClientRect();
+      const x = ((e.clientX - r.left) / r.width) * g.W;
+      const w = g.W - g.L - g.R;
+      this.trendHover = n < 2 ? 0 : Math.max(0, Math.min(n - 1, Math.round(((x - g.L) * (n - 1)) / w)));
+    },
+    Fmt(v) { return v === null || v === undefined ? '–' : v + (this.trendMetric === 'score' ? '' : '%'); },
+    /** The color of a highlighted provider (its slot), null when not highlighted. */
+    SlotColor(p) { return p in this.picks ? 'var(--s' + this.picks[p] + ')' : null; },
+    /** Highlight a provider in the combined chart (the first free color), or remove it. */
+    TogglePick(p) {
+      const picks = { ...this.picks };
+      if (p in picks) delete picks[p];
+      else {
+        const used = Object.values(picks);
+        const slot = [1, 2, 3, 4].find((s) => !used.includes(s));
+        if (!slot) return;
+        picks[p] = slot;
+      }
+      this.trendPicked = picks;
+    },
+    /** The tooltip of the combined chart, next to the crosshair, on the side with more room. */
+    TipStyle() {
+      const x = (this.TX(this.trendHover, TREND_C) / TREND_C.W) * 100;
+      return x > 50 ? { right: (100 - x + 1.5) + '%' } : { left: (x + 1.5) + '%' };
+    },
+    /** The value shown in the head of a chart: of the day under the mouse, else of the last day. */
+    ChartValue(c) { return this.Fmt(this.trendHover === null ? c.last.v : c.values[this.trendHover]); },
+    ChartDate(c) {
+      const i = this.trendHover === null ? c.last.i : this.trendHover;
+      return this.trendDays[i] ? this.trendDays[i].date.slice(5) : '';
+    },
     OpenCompare(s, p) {
       this.provider = p && this.providers.includes(p) ? p : this.providers[0];
       this.sample = s;
@@ -418,12 +572,75 @@ const App = {
   </template>
 
   <template v-if="view === 'trend'">
-    <p><select v-model="trendMetric"><option v-for="m in TREND_METRICS" :key="m.key" :value="m.key">{{ m.label }}</option></select></p>
+    <div class="trend-bar">
+      <select v-model="trendMetric" @change="trendHover = null"><option v-for="m in TREND_METRICS" :key="m.key" :value="m.key">{{ m.label }}</option></select>
+      <span class="tabs"><button v-for="r in TREND_RANGES" :key="r.days" :class="{ on: trendRange === r.days }"
+        @click="trendRange = r.days; trendHover = null">{{ r.label }}</button></span>
+      <span class="muted small">{{ trendDays.length }} days, {{ trendLowerBetter ? 'lower' : 'higher' }} is better,
+        the same scale in every chart, best first</span>
+    </div>
+    <div class="combo" @mouseleave="trendHover = null; trendHot = null">
+      <div class="picks"><span class="muted small">Highlight (up to {{ TREND_MAX_PICKS }}):</span>
+        <button v-for="c in trendCharts" :key="c.p" class="pick" :class="{ on: c.p in picks }"
+          :disabled="!(c.p in picks) && Object.keys(picks).length >= TREND_MAX_PICKS" @click="TogglePick(c.p)">
+          <i class="sw" :style="{ background: SlotColor(c.p) || 'transparent' }"></i>{{ c.p }}</button></div>
+      <div class="combo-plot">
+        <svg :viewBox="'0 0 ' + C.W + ' ' + C.H" @mousemove="TrendMove($event, C)" role="img"
+          :aria-label="'All providers, ' + trendDays.length + ' days; the values are in the table below'">
+          <line v-for="t in trendTicks" :key="'g' + t" :x1="C.L" :x2="C.W - C.R" :y1="TY(t, C)" :y2="TY(t, C)"
+            :class="t ? 'grid' : 'base'"/>
+          <text v-for="t in trendTicks" :key="'t' + t" :x="C.L - 6" :y="TY(t, C) + 4" class="ax" text-anchor="end">{{ t }}</text>
+          <text v-for="i in comboXTicks" :key="'x' + i" :x="TX(i, C)" :y="C.H - 6" class="ax"
+            :text-anchor="comboXTicks.length < 2 ? 'middle' : i === 0 ? 'start' : i === trendDays.length - 1 ? 'end' : 'middle'">{{ trendDays[i].date.slice(5) }}</text>
+          <template v-for="l in comboLines" :key="'b' + l.p">
+            <path v-if="!(l.p in picks) && l.p !== trendHot" :d="l.path" class="bg"/></template>
+          <line v-if="trendHover !== null" :x1="TX(trendHover, C)" :x2="TX(trendHover, C)" :y1="C.T" :y2="C.H - C.B" class="cross"/>
+          <template v-for="l in comboLines" :key="'h' + l.p">
+            <path v-if="l.p === trendHot && !(l.p in picks)" :d="l.path" class="hot"/></template>
+          <template v-for="l in comboLines" :key="'p' + l.p">
+            <path v-if="l.p in picks" :d="l.path" class="pk" :style="{ stroke: SlotColor(l.p) }"/>
+            <circle v-if="l.p in picks && trendHover !== null && l.values[trendHover] !== null" :cx="TX(trendHover, C)"
+              :cy="TY(l.values[trendHover], C)" r="4.5" class="dot" :style="{ fill: SlotColor(l.p) }"/></template>
+          <template v-for="b in comboLabels" :key="'l' + b.p">
+            <circle :cx="b.x" :cy="b.y" r="4" class="dot" :style="{ fill: b.color }"/>
+            <text :x="b.x + 10" :y="b.ly + 4" class="end"><tspan class="end-v">{{ b.value }}</tspan> {{ b.p }}</text></template>
+          <path v-for="l in comboLines" :key="'z' + l.p" :d="l.path" class="hit"
+            @mouseenter="trendHot = l.p" @mouseleave="trendHot = null" @click="TogglePick(l.p)"/>
+        </svg>
+        <div v-if="trendHover !== null && comboTip.length" class="tip" :style="TipStyle()">
+          <div class="tip-h">{{ trendDays[trendHover].date }}</div>
+          <div v-for="r in comboTip" :key="r.p" class="tip-r" :class="{ on: r.p in picks || r.p === trendHot }">
+            <i class="sw" :style="{ background: SlotColor(r.p) || 'transparent' }"></i><span class="tip-p">{{ r.p }}</span><b>{{ Fmt(r.v) }}</b></div>
+        </div>
+      </div>
+      <p class="muted small">Gray: every provider; hover a line to see which one it is, click it (or a button above) to
+        highlight it. The charts below: one per provider, the same scale.</p>
+    </div>
+    <div class="charts" @mouseleave="trendHover = null">
+      <div v-for="c in trendCharts" :key="c.p" class="chart" :style="SlotColor(c.p) ? { '--series': SlotColor(c.p) } : null">
+        <div class="chart-head"><span class="src"><i v-if="SlotColor(c.p)" class="sw" :style="{ background: SlotColor(c.p) }"></i>{{ c.p }}</span>
+          <span><span class="muted small">{{ ChartDate(c) }}</span> <b>{{ ChartValue(c) }}</b></span></div>
+        <svg :viewBox="'0 0 ' + G.W + ' ' + G.H" @mousemove="TrendMove" role="img"
+          :aria-label="c.p + ': ' + c.values.map((v, i) => trendDays[i].date + ' ' + (v === null ? 'none' : v)).join(', ')">
+          <line v-for="t in trendTicks" :key="'g' + t" :x1="G.L" :x2="G.W - G.R" :y1="TY(t)" :y2="TY(t)"
+            :class="t ? 'grid' : 'base'"/>
+          <text v-for="t in trendTicks" :key="'t' + t" :x="G.L - 5" :y="TY(t) + 3.5" class="ax" text-anchor="end">{{ t }}</text>
+          <text :x="TX(0)" :y="G.H - 4" class="ax" :text-anchor="trendDays.length > 1 ? 'start' : 'middle'">{{ trendDays[0].date.slice(5) }}</text>
+          <text v-if="trendDays.length > 1" :x="TX(trendDays.length - 1)" :y="G.H - 4" class="ax" text-anchor="end">{{ trendDays[trendDays.length - 1].date.slice(5) }}</text>
+          <line v-if="trendHover !== null" :x1="TX(trendHover)" :x2="TX(trendHover)" :y1="G.T" :y2="G.H - G.B" class="cross"/>
+          <path :d="c.path" class="ln"/>
+          <circle v-for="(d, k) in c.dots" :key="k" :cx="d.x" :cy="d.y" r="3" class="dot"/>
+          <circle v-if="trendHover === null" :cx="TX(c.last.i)" :cy="TY(c.last.v)" r="4" class="dot"/>
+          <circle v-else-if="c.values[trendHover] !== null" :cx="TX(trendHover)" :cy="TY(c.values[trendHover])" r="4" class="dot"/>
+        </svg>
+      </div>
+    </div>
+    <h2 class="trend-table-h">Table</h2>
     <div class="scroll-x"><table class="t">
-      <thead><tr><th>Provider</th><th v-for="t in summaries" :key="t.date">{{ t.date.slice(5) }}</th></tr></thead>
+      <thead><tr><th>Provider</th><th v-for="t in trendDays" :key="t.date">{{ t.date.slice(5) }}</th></tr></thead>
       <tbody><tr v-for="p in trendProviders" :key="p">
         <td class="src">{{ p }}</td>
-        <td v-for="t in summaries" :key="t.date">
+        <td v-for="t in trendDays" :key="t.date">
           <template v-if="TrendValue(t, p) !== null">
             <span class="bar" :style="{ width: Math.min(100, TrendValue(t, p)) * 0.6 + 'px' }"></span>{{ TrendValue(t, p) }}
           </template>
