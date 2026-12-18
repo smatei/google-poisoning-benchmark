@@ -9,10 +9,10 @@
 
   <dt>The Google url of a page</dt>
   <dd>Page 1, then <code>&amp;start=10</code>, <code>&amp;start=20</code> for pages 2 and 3; the
-    <code>uule</code> with <code>w+</code> is the canonical Google location of the city:
+    <code>uule</code> with <code>w+</code> is the canonical Google location of the city (<a href="https://smatei.github.io/google-adwords-preview-location/uule-formats/" target="_blank" rel="noopener">uule formats</a>):
 <pre><code>https://www.google.com/search?q=best+seo+software&amp;hl=en&amp;gl=US&amp;uule=w+CAIQIFISCTneYWWANMKJEYR9ZrfWW4J-
 https://www.google.com/search?q=best+seo+software&amp;hl=en&amp;gl=US&amp;start=10&amp;uule=w+CAIQIFISCTneYWWANMKJEYR9ZrfWW4J-</code></pre>
-    Most providers get the url with the <b>latitude / longitude uule</b> instead (<code>a+</code>, radius 93 km),
+    Most providers get the url with the <b>latitude / longitude uule</b> (<a href="https://smatei.github.io/google-adwords-preview-location/uule-formats/" target="_blank" rel="noopener">the a+ format</a>) instead (<code>a+</code>, radius 93 km),
     the location that Chrome sends after "Use precise location", the same point as the browser:
 <pre><code># the lat/long uule: a text protobuf in base64 (latitude, longitude * 10^7; timestamp in microseconds)
 UULE_RAW="a+$(printf 'role: 1\nproducer: 12\ntimestamp: %s000\nlatlng {\n  latitude_e7: %s\n  longitude_e7: %s\n}\nradius: 93000\nprovenance: 6\n' \
