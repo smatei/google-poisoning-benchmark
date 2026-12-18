@@ -127,7 +127,7 @@ const SoftCount = (src) => (src ? src.pages.filter((p) => p.soft).length : 0);
 const App = {
   data() {
     return {
-      VIEWS, TREND_METRICS, OVERVIEW_COLUMNS, sortKey: 'score', sortDir: -1, repo: kRepo, root: ROOT_URL, introHtml: Part('intro'), methodHtml: Part('method'),
+      VIEWS, TREND_METRICS, OVERVIEW_COLUMNS, sortKey: 'score', sortDir: -1, repo: kRepo, root: ROOT_URL, introHtml: Part('intro'), methodHtml: Part('method'), providersHtml: Part('providers'),
       dates: [], pageDates: [], summaries: [], date: null, stats: null, loading: false, error: null,
       view: document.documentElement.dataset.view || 'overview', trendMetric: 'score', filter: '', onlyHard: false,
       sample: null, provider: null, sampleQuery: '', frameHeight: 900, pages: {},
@@ -515,6 +515,7 @@ const App = {
   </template>
 
   <div v-if="view === 'about'" v-html="methodHtml"></div>
+  <div v-if="view === 'providers'" v-html="providersHtml"></div>
 </main>
 </div>`,
 };

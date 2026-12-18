@@ -4,7 +4,7 @@ Daily benchmark of Google SERP providers against a real browser (natural search)
 Claude), soft poisoning ([Nozzle method](https://nozzle.io/research/poisoned-google-serps/)) and the match of the results with the browser.
 
 - Site: https://smatei.github.io/google-poisoning-benchmark/ (statistics per day, trend, the pages of the
-  last 2 days side by side with the browser); one page per view: `trend/`, `keywords/`, `downloads/`, `method/`
+  last 2 days side by side with the browser); one page per view: `trend/`, `keywords/`, `downloads/`, `method/`, `providers/` (how each provider is called, with curl)
 - Downloads: one release per day, https://github.com/smatei/google-poisoning-benchmark/releases, with one
   archive per source: `scraped/<request>/N.html` (page N+1) and `parsed/<request>/serp.json`, plus
   `stats-<date>.json`

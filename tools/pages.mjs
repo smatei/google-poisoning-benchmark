@@ -29,6 +29,10 @@ export const kViews = [
     title: 'Method: how SERP poisoning is measured · Google Poisoning Benchmark',
     description: 'How the Google SERP API providers are compared with a real browser: requests, hard and partial '
       + 'poisoning with examples, soft poisoning (Nozzle method), match, other benchmarks and limitations.' },
+  { key: 'providers', label: 'Providers', path: 'providers/',
+    title: 'Providers: how each SERP API is called · Google Poisoning Benchmark',
+    description: 'How the samples of each Google SERP API provider are taken: the API calls with curl examples, '
+      + 'the Google url, the location (uule, latitude / longitude) and the variants of each provider.' },
 ];
 
 const kAwr = '<a href="https://www.advancedwebranking.com/" target="_blank" rel="noopener">Advanced Web Ranking</a>';
@@ -141,7 +145,7 @@ ${rows}
 }
 
 const kStatic = { overview: StaticOverview, trend: StaticTrend, keywords: StaticKeywords, downloads: StaticDownloads,
-  about: (aCtx) => aCtx.parts.method };
+  about: (aCtx) => aCtx.parts.method, providers: (aCtx) => aCtx.parts.providers };
 
 /**
  * Writes site/index.html, site/<view>/index.html and site/sitemap.xml.
@@ -160,15 +164,18 @@ export function BuildPages({ web, site, summaries, stats, keep, repo }) {
     // in the page: links relative to this page; in the <template> for the app: @ROOT@, the app puts the site url
     // there (the app shows the texts on any page)
     const parts = { intro: read('intro').replace(/\{\{ROOT\}\}/g, root),
-      method: read('method').replace(/\{\{ROOT\}\}/g, root) };
+      method: read('method').replace(/\{\{ROOT\}\}/g, root),
+      providers: read('providers').replace(/\{\{ROOT\}\}/g, root) };
     const templates = { intro: read('intro').replace(/\{\{ROOT\}\}/g, '@ROOT@'),
-      method: read('method').replace(/\{\{ROOT\}\}/g, '@ROOT@') };
+      method: read('method').replace(/\{\{ROOT\}\}/g, '@ROOT@'),
+      providers: read('providers').replace(/\{\{ROOT\}\}/g, '@ROOT@') };
     const ctx = { newest, stats, summaries, parts, root, repo, releaseUrl };
     const html = template
       .replace(/\{\{STATIC\}\}/g, () => Header(view.key, root) + '\n<main class="static">\n' + kStatic[view.key](ctx)
         + '\n</main>')
       .replace(/\{\{PART_INTRO\}\}/g, () => templates.intro)
       .replace(/\{\{PART_METHOD\}\}/g, () => templates.method)
+      .replace(/\{\{PART_PROVIDERS\}\}/g, () => templates.providers)
       .replace(/\{\{VIEWS_JSON\}\}/g, () => JSON.stringify(views).replace(/</g, '\\u003c'))
       .replace(/\{\{TITLE\}\}/g, () => Esc(view.title))
       .replace(/\{\{DESCRIPTION\}\}/g, () => Esc(view.description))
