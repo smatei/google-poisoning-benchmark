@@ -1,0 +1,362 @@
+<!doctype html>
+<!-- template of every page of the site: tools/build.mjs fills the {{...}} fields (one page per view) -->
+<html lang="en" data-root="" data-view="overview">
+<head>
+<meta charset="utf-8">
+<!-- Google Tag Manager -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
+</script>
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-PGCBS8XC"></script>
+<!-- End Google Tag Manager -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Google Poisoning Benchmark: Google SERP APIs tested daily against a real browser</title>
+<meta name="description" content="Daily benchmark of Google SERP API providers against a real browser: hard poisoning (AI review), soft poisoning (Nozzle method) and the match of the results, with every page public.">
+<link rel="canonical" href="https://smatei.github.io/google-poisoning-benchmark/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Google Poisoning Benchmark">
+<meta property="og:title" content="Google Poisoning Benchmark: Google SERP APIs tested daily against a real browser">
+<meta property="og:description" content="Daily benchmark of Google SERP API providers against a real browser: hard poisoning (AI review), soft poisoning (Nozzle method) and the match of the results, with every page public.">
+<meta property="og:url" content="https://smatei.github.io/google-poisoning-benchmark/">
+<meta property="og:image" content="https://smatei.github.io/google-poisoning-benchmark/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-PGCBS8XC" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<!-- the content of this page as plain HTML (search engines, no JavaScript); the app replaces it -->
+<div id="app">
+<header class="head static"><div class="head-row">
+  <h1><a class="home" href="./">Google Poisoning Benchmark</a></h1>
+  <nav class="tabs"><a href="" class="on">Overview</a><a href="trend/">Trend</a><a href="keywords/">Keywords</a><a href="downloads/">Downloads</a><a href="method/">Method</a><a href="providers/">Providers</a></nav>
+  <span class="powered small">Powered by <a href="https://www.advancedwebranking.com/" target="_blank" rel="noopener">Advanced Web Ranking</a></span>
+</div></header>
+<main class="static">
+<p class="intro lead">Google SERP APIs do not always return what a person sees in Google for the same search.
+  Some answer a shorter query (part of the keyword is ignored), others another location or an older index.
+  For rank tracking and SEO this means wrong positions and wrong competitors. This benchmark runs the same
+  searches every day through each provider and through a real browser, and compares the pages.</p>
+
+<p class="intro">59 requests on 2026-12-19, each compared with the same search in a real browser.
+  <b>Hard</b>: AI review with Claude, the results match only part of the keyword. <b>Soft</b>: less than half of the
+  browser page domains are anywhere in the provider SERP. <b>Match</b>: results shared with the browser.
+  <b>Score</b> (0-100, the order of the table): the results shared with the browser (URL top 10 and domain top 30),
+  times the share of the pages that are not poisoned.
+  <a href="method/">See more about the method, with examples</a>.</p>
+<h2 class="static-h">SERP API providers on 2026-12-19</h2>
+<div class="scroll-x"><table class="t">
+<thead><tr><th>Provider</th><th>Score</th><th>Samples</th><th>Pages</th><th>Hard %</th><th>Samples with hard</th><th>Partial</th>
+<th>Soft %</th><th>Title top 10</th><th>Title top 30</th><th>URL top 10</th><th>Domain top 30</th><th>Rank diff</th></tr></thead>
+<tbody>
+<tr><td class="src">dataforseo-rp</td><td class="good"><b>77.6</b></td><td>59</td><td>176</td><td class="good">0%</td><td>0</td><td>3</td><td class="mid">17%</td><td class="good">74.4%</td><td>71.5%</td><td>79%</td><td>77.6%</td><td>2.7</td></tr>
+<tr><td class="src">pserp</td><td class="good"><b>76.8</b></td><td>59</td><td>176</td><td class="good">0%</td><td>0</td><td>1</td><td class="good">6.3%</td><td class="good">68.5%</td><td>74.9%</td><td>73.1%</td><td>81%</td><td>2.8</td></tr>
+<tr><td class="src">pserp-test</td><td class="good"><b>75.7</b></td><td>59</td><td>176</td><td class="mid">1.1%</td><td>1</td><td>1</td><td class="good">5.7%</td><td class="good">68.8%</td><td>74.2%</td><td>72.9%</td><td>80.7%</td><td>2.8</td></tr>
+<tr><td class="src">cloro.ai</td><td class="good"><b>73.6</b></td><td>59</td><td>174</td><td class="good">0%</td><td>0</td><td>3</td><td class="mid">16.1%</td><td class="good">72.2%</td><td>70.2%</td><td>73.2%</td><td>75.3%</td><td>2.4</td></tr>
+<tr><td class="src">dat.ai-geo</td><td class="good"><b>70.5</b></td><td>58</td><td>172</td><td class="good">0%</td><td>0</td><td>2</td><td class="mid">20.3%</td><td class="good">70.2%</td><td>67%</td><td>70.9%</td><td>71%</td><td>2.4</td></tr>
+<tr><td class="src">dat.ai</td><td class="good"><b>67.1</b></td><td>59</td><td>176</td><td class="good">0%</td><td>0</td><td>1</td><td class="mid">18.2%</td><td class="good">61%</td><td>67.1%</td><td>62.4%</td><td>72.1%</td><td>2.8</td></tr>
+<tr><td class="src">litescrape.com</td><td class="good"><b>61.8</b></td><td>59</td><td>151</td><td class="good">0%</td><td>0</td><td>1</td><td class="mid">22.5%</td><td class="good">53.1%</td><td>55%</td><td>60%</td><td>64%</td><td>4</td></tr>
+<tr><td class="src">litescrape.com-geo</td><td class="good"><b>61</b></td><td>58</td><td>147</td><td class="good">0%</td><td>0</td><td>1</td><td class="mid">19.7%</td><td class="good">52.1%</td><td>55.4%</td><td>58.8%</td><td>63.6%</td><td>4.2</td></tr>
+<tr><td class="src">oxylabs</td><td class="mid"><b>40.7</b></td><td>59</td><td>173</td><td class="bad">26.6%</td><td>30</td><td>6</td><td class="bad">51.4%</td><td class="good">64.4%</td><td>42.3%</td><td>67.3%</td><td>46.2%</td><td>2.3</td></tr>
+<tr><td class="src">decodo</td><td class="mid"><b>31</b></td><td>59</td><td>174</td><td class="bad">39.1%</td><td>35</td><td>7</td><td class="bad">63.2%</td><td class="good">66.6%</td><td>32.8%</td><td>69.2%</td><td>35.9%</td><td>1.8</td></tr>
+<tr><td class="src">scraper.com</td><td class="bad"><b>25.8</b></td><td>59</td><td>176</td><td class="bad">31.3%</td><td>33</td><td>9</td><td class="bad">64.8%</td><td class="mid">41.2%</td><td>31.7%</td><td>41.2%</td><td>36.8%</td><td>4</td></tr>
+<tr><td class="src">scraperapi.com</td><td class="bad"><b>10.8</b></td><td>59</td><td>176</td><td class="bad">31.8%</td><td>35</td><td>5</td><td class="bad">86.9%</td><td class="bad">14.9%</td><td>14.2%</td><td>12.2%</td><td>20.3%</td><td>5.4</td></tr>
+<tr><td class="src">dataforseo</td><td class="bad"><b>5.7</b></td><td>59</td><td>170</td><td class="bad">35.9%</td><td>34</td><td>9</td><td class="bad">94.7%</td><td class="bad">7.6%</td><td>8%</td><td>6.1%</td><td>12.4%</td><td>3.8</td></tr>
+<tr><td class="src">scrape.do</td><td class="bad"><b>4.6</b></td><td>58</td><td>172</td><td class="bad">40.1%</td><td>37</td><td>10</td><td class="bad">96.5%</td><td class="bad">5.7%</td><td>6.3%</td><td>4.3%</td><td>12%</td><td>4</td></tr>
+</tbody></table></div>
+<p class="about-awr">This benchmark is run by <a href="https://www.advancedwebranking.com/" target="_blank" rel="noopener">Advanced Web Ranking</a>, a rank tracker that collects Google results every day for its
+  users. Poisoned pages turn into wrong rankings, so we compare the SERP data sources against a real browser and
+  publish every page, so that anyone can check the numbers.</p>
+</main>
+</div>
+<script type="application/json" id="views">[{"key":"overview","label":"Overview","path":"","title":"Google Poisoning Benchmark: Google SERP APIs tested daily against a real browser"},{"key":"trend","label":"Trend","path":"trend/","title":"Trend: SERP poisoning by provider, day by day · Google Poisoning Benchmark"},{"key":"keywords","label":"Keywords","path":"keywords/","title":"Keywords: the pages of each provider next to the browser · Google Poisoning Benchmark"},{"key":"downloads","label":"Downloads","path":"downloads/","title":"Downloads: every page and statistic, every day · Google Poisoning Benchmark"},{"key":"about","label":"Method","path":"method/","title":"Method: how SERP poisoning is measured · Google Poisoning Benchmark"},{"key":"providers","label":"Providers","path":"providers/","title":"Providers: how each SERP API is called · Google Poisoning Benchmark"}]</script>
+<template id="part-intro"><p class="intro lead">Google SERP APIs do not always return what a person sees in Google for the same search.
+  Some answer a shorter query (part of the keyword is ignored), others another location or an older index.
+  For rank tracking and SEO this means wrong positions and wrong competitors. This benchmark runs the same
+  searches every day through each provider and through a real browser, and compares the pages.</p>
+</template>
+<template id="part-method"><dl class="about">
+  <dt>Why</dt>
+  <dd>A SERP API is useful only if its pages are the pages a person gets in Google. When a provider drops part of
+    the keyword, the location or the language, the rankings built on it are wrong, without any error. Google
+    changes its pages often, and the providers change with it, so the comparison is repeated every day.</dd>
+  <dt>Requests</dt>
+  <dd>Every day the same requests (keyword, Google domain, location, language, 5 pages of 10 results) are taken
+    by each provider and by a real browser with a persistent profile per location (the natural search, the
+    reference).</dd>
+  <dt>Hard poisoning</dt>
+  <dd>AI review with Claude of the provider pages whose results miss keyword terms that the browser pages have. A page
+    is <b>hard</b> poisoned when its results match only part of the keyword and the intent of the search is
+    lost (e.g. "erp software for construction" answered with software in general, "check site ranking" with
+    government "check your registration" pages), <b>partial</b> when only a qualifier or the location was
+    dropped and the core is kept (e.g. "high end luxury bathroom faucets" answered with faucets in general,
+    "carports sunshine coast" with carports elsewhere in Australia). Synonyms are not poisoning (e.g. "modern"
+    or "Italian" faucets for "designer faucets"). The verdict is written in the page itself (a red / orange
+    banner and <code>&lt;meta name="awr-benchmark-poisoning"&gt;</code>).
+    <figure class="example">
+      <img src="@ROOT@img/example-hard.webp" width="1400" height="555" loading="lazy"
+        alt="defence industry intelligence, page 2: the browser shows defence intelligence pages, the provider shows UK and EU defence policy pages">
+      <figcaption><b class="hardn">Hard</b>: "defence industry intelligence", page 2, 2026-12-06. The browser (left) shows
+        defence intelligence sources (Defence Intelligence, Defence IQ, RAND, Janes); the provider (right) answers
+        with UK and EU defence policy pages: only "defence" was kept, the intent of the search is lost.
+        <a href="@ROOT@keywords/?date=2026-12-06&amp;keyword=defence+industry+intelligence&amp;source=scraperapi.com">Open the two pages</a></figcaption>
+    </figure>
+    <figure class="example">
+      <img src="@ROOT@img/example-partial.webp" width="1400" height="555" loading="lazy"
+        alt="high end luxury bathroom faucets, page 3: the browser shows luxury faucet brands, the provider shows faucets in general">
+      <figcaption><b class="partialn">Partial</b>: "high end luxury bathroom faucets", page 3, 2026-12-06.
+        The browser shows luxury brands (Phylrich, Perigold, Brizo, Kohler); the provider still shows faucets, but
+        ordinary ones (institutional faucets, a $49 Amazon faucet): "high end luxury" was dropped, the core of the
+        search (bathroom faucets) is kept.
+        <a href="@ROOT@keywords/?date=2026-12-06&amp;keyword=high+end+luxury+bathroom+faucets&amp;source=scrape.do">Open the two pages</a></figcaption>
+    </figure></dd>
+  <dt>Soft poisoning (<a href="https://nozzle.io/research/poisoned-google-serps/" target="_blank" rel="noopener">Nozzle method</a>)</dt>
+  <dd>A provider page is soft poisoned when less than 50% of the domains of the same browser page appear anywhere
+    in the provider SERP (browser pages with at least 3 domains). Example: page 2 of the browser has results
+    from 9 domains; if only 3 of them are anywhere in the 5 provider pages (33%), that provider page is soft
+    poisoned. It is automatic and it also counts a different but still relevant page, so it is a measure of
+    distance from the browser, not a verdict; hard poisoning is the verdict.</dd>
+  <dt>Match</dt>
+  <dd>Title / URL / domain of the organic results shared with the browser, in the top 10 and top 50 (titles:
+    first 30 characters, normalized). From 2026-12-16 the requests have 3 pages instead of 5 and the match is in
+    the top 30: Google asks to sign in ("Sign in to continue") from page 4, in every browser and for the
+    providers too. The days before keep the top 50. Rank diff: the average position difference of the shared results. The
+    browser itself changes from day to day (about 80% of the top 10 titles stay the same), so 100% is not
+    expected.</dd>
+  <dt>Score</dt>
+  <dd>One number per provider and day, from 0 to 100 (higher is better), the default order of the overview:
+    <code>score = (URL top 10 + domain top 50) / 2 &times; (1 &minus; hard % &minus; partial % / 2)</code>.
+    The first part is how much of the browser results the provider has: page 1 exactly (the URLs of the top 10)
+    and all 5 pages (the domains of the top 50), because poisoning is more frequent after page 1. The second part
+    is the share of the pages that are not poisoned: a hard page counts as wrong, a partial page as half wrong.
+    Example: 70% URL top 10 and 60% domain top 50, with 10% hard and 4% partial pages, give
+    65 &times; (1 &minus; 0.10 &minus; 0.02) = 57.2. Title match is not in the score: titles differ between
+    providers (cut, language) and they can match even when the pages are wrong; soft poisoning is not in it
+    either, it is computed from the same domains. Any column of the overview can be sorted by a click on its
+    header, and the score of every day is in <a href="@ROOT@trend/">Trend</a>.</dd>
+  <dt>Other benchmarks</dt>
+  <dd><ul class="refs">
+    <li><a href="https://nozzle.io/research/poisoned-google-serps/" target="_blank" rel="noopener">Nozzle</a>: the study that named the
+      problem; millions of rank tracker SERPs, each compared with the history of its keyword.</li>
+    <li><a href="https://semji.com/tracker/serp-poisoning" target="_blank" rel="noopener">Semji Poisoned SERP Tracker</a>: daily, seven SERP
+      APIs sent the same searches every morning.</li>
+    <li><a href="https://cloro.dev/blog/google-poisoned-serps/" target="_blank" rel="noopener">cloro</a>: daily numbers from its own
+      monitoring corpus, comparing cloro with other SERP APIs (cloro is itself a provider).</li>
+    <li><a href="https://github.com/HasData/rank-tracker-api-benchmark" target="_blank" rel="noopener">HasData</a>: a one-time comparison of
+      seven APIs on 20 keywords, with two Chrome windows as reference and the raw responses published.</li>
+    <li><a href="https://dataforseo.com/update/detect-and-resolve-poisoned-google-results-with-dataforseo-serp-api" target="_blank" rel="noopener">DataForSEO
+      resolve_poisoned_results</a>: not a benchmark but a fix; it is measured here as dataforseo-rp.</li>
+  </ul></dd>
+  <dt>What is different here</dt>
+  <dd><ul class="refs">
+    <li><b>The reference is a real browser</b>, the same search on the same day, not the keyword history, an
+      agreement between providers or a provider's own baseline.</li>
+    <li><b>5 pages deep</b>: poisoning is more frequent after page 1, so pages 2 to 5 are compared too.</li>
+    <li><b>The meaning is checked, not only the domains</b>: the AI review finds pages that answer a shorter
+      or another search (hard / partial); the domain test (soft) alone also counts relevant pages that differ.</li>
+    <li><b>Several countries and languages</b> (US, UK, France, Germany, Japan, Australia), with the location in the
+      request.</li>
+    <li><b>Every page is public</b>: the pages of every provider and of the browser, as received, with the verdict
+      inside, so any number here can be checked (<a href="@ROOT@downloads/">Downloads</a>).</li>
+  </ul></dd>
+  <dt>Who runs it</dt>
+  <dd>This benchmark is run by <a href="https://www.advancedwebranking.com/" target="_blank" rel="noopener">Advanced Web Ranking</a>, a rank tracker that collects
+    Google results every day for its users. Poisoned pages turn into wrong rankings, so we compare the SERP data
+    sources against a real browser and publish every page, so that anyone can check the numbers.</dd>
+  <dt>Limitations</dt>
+  <dd>Hard and partial are a judgment of the AI review (Claude), kept consistent with the earlier days (a similar page gets the
+    same verdict). Google personalizes and varies its results, so a single page that differs from the browser
+    is expected; the numbers matter over many pages and days (<a href="@ROOT@trend/">Trend</a>). Pages that a provider did not deliver are
+    not counted.</dd>
+  <dt>How to check</dt>
+  <dd>Every page is kept as received. In <a href="@ROOT@keywords/">Keywords</a>, click a provider to see its page next to the browser page;
+    in <a href="@ROOT@downloads/">Downloads</a>, the archives of every day have all the pages and the parsed results.</dd>
+  <dt>Pages on this site</dt>
+  <dd>The last 2 days, shown without scripts. The full pages of every day are in the
+    releases (<a href="@ROOT@downloads/">Downloads</a>).</dd>
+</dl>
+</template>
+<template id="part-providers"><dl class="about">
+  <dt>How the samples are taken</dt>
+  <dd>Every search is a keyword with a Google search engine (domain, country, language, location) and a number of
+    pages (3 from 2026-12-16, 5 before). The browser searches naturally, in a profile per location with the precise
+    location (latitude / longitude) set. Each provider gets the same search, with the same location, as close as
+    its API allows; this page shows the calls, with <code>curl</code>. The example everywhere is
+    <b>best seo software</b>, google.com, US, English, Hazlet, NJ (latitude 40.4210136, longitude -74.1850581),
+    desktop. The keys are in environment variables (<code>$OXYLABS_USER</code>, ...).</dd>
+
+  <dt>The Google url of a page</dt>
+  <dd>Page 1, then <code>&amp;start=10</code>, <code>&amp;start=20</code> for pages 2 and 3; the
+    <code>uule</code> with <code>w+</code> is the canonical Google location of the city (<a href="https://smatei.github.io/google-adwords-preview-location/uule-formats/" target="_blank" rel="noopener">uule formats</a>):
+<pre><code>https://www.google.com/search?q=best+seo+software&amp;hl=en&amp;gl=US&amp;uule=w+CAIQIFISCTneYWWANMKJEYR9ZrfWW4J-
+https://www.google.com/search?q=best+seo+software&amp;hl=en&amp;gl=US&amp;start=10&amp;uule=w+CAIQIFISCTneYWWANMKJEYR9ZrfWW4J-</code></pre>
+    Most providers get the url with the <b>latitude / longitude uule</b> (<a href="https://smatei.github.io/google-adwords-preview-location/uule-formats/" target="_blank" rel="noopener">the a+ format</a>) instead (<code>a+</code>, radius 93 km),
+    the location that Chrome sends after "Use precise location", the same point as the browser:
+<pre><code># the lat/long uule: a text protobuf in base64 (latitude, longitude * 10^7; timestamp in microseconds)
+UULE_RAW="a+$(printf 'role: 1\nproducer: 12\ntimestamp: %s000\nlatlng {\n  latitude_e7: %s\n  longitude_e7: %s\n}\nradius: 93000\nprovenance: 6\n' \
+  "$(date +%s%3N)" 404210136 -741850581 | base64 -w0)"
+# in a url: the base64 url-encoded (the + after "a" stays)
+UULE="a+$(printf %s "${UULE_RAW#a+}" | sed 's/+/%2B/g; s/\//%2F/g; s/=/%3D/g')"
+
+URL="https://www.google.com/search?q=best+seo+software&amp;hl=en&amp;gl=US&amp;uule=$UULE"          # page 1
+URL2="https://www.google.com/search?q=best+seo+software&amp;hl=en&amp;gl=US&amp;start=10&amp;uule=$UULE" # page 2</code></pre>
+    One call per page, except dataforseo and cloro (one task with all the pages). The saved page is the html as
+    received; it is parsed the same way for every source.</dd>
+
+  <dt>Locations</dt>
+  <dd>The locations of the searches, with the latitude / longitude of the browser (also of the lat/long uule, of
+    dataforseo <code>location_coordinate</code> and of the <code>geo</code> / <code>lat</code>, <code>lon</code> of
+    dat.ai-geo and litescrape.com-geo) and the canonical uule (<code>w+</code>, the Google Ads location, sent to dat.ai
+    and litescrape.com). Warwick and Denville are not Google Ads locations, so they have no canonical uule: their Google
+    url has the lat/long uule from the start, and every provider gets it. The domain is google.com everywhere, the
+    country is in <code>gl</code>. Test: <b>pizza</b> (Tokyo: ピザ) in Google, page 1, with each uule.
+    <div class="scroll-x"><table class="t">
+    <thead><tr><th class="left">Location</th><th>gl</th><th>hl</th><th>Latitude</th><th>Longitude</th>
+    <th class="left">Canonical uule</th><th class="left">Test</th></tr></thead><tbody>
+    <tr><td class="left">Hazlet, NJ, USA</td><td>US</td><td>en</td><td>40.4210136</td><td>-74.1850581</td><td class="left"><code>w+CAIQIFISCTneYWWANMKJEYR9ZrfWW4J-</code></td><td class="left"><a href="https://www.google.com/search?q=pizza&amp;hl=en&amp;gl=US&amp;uule=w+CAIQIFISCTneYWWANMKJEYR9ZrfWW4J-" target="_blank" rel="noopener">canonical</a> · <a href="https://www.google.com/search?q=pizza&amp;hl=en&amp;gl=US&amp;uule=a+cm9sZTogMQpwcm9kdWNlcjogMTIKdGltZXN0YW1wOiAxNzk3NTgwODAwMDAwMDAwCmxhdGxuZyB7CiAgbGF0aXR1ZGVfZTc6IDQwNDIxMDEzNgogIGxvbmdpdHVkZV9lNzogLTc0MTg1MDU4MQp9CnJhZGl1czogOTMwMDAKcHJvdmVuYW5jZTogNgo%3D" target="_blank" rel="noopener">lat/long</a></td></tr>
+    <tr><td class="left">New York, New York, United States</td><td>US</td><td>en</td><td>40.7127753</td><td>-74.0059728</td><td class="left"><code>w+CAIQIFISCTsIP9OlT8KJEWL-d-EGjwvI</code></td><td class="left"><a href="https://www.google.com/search?q=pizza&amp;hl=en&amp;gl=US&amp;uule=w+CAIQIFISCTsIP9OlT8KJEWL-d-EGjwvI" target="_blank" rel="noopener">canonical</a> · <a href="https://www.google.com/search?q=pizza&amp;hl=en&amp;gl=US&amp;uule=a+cm9sZTogMQpwcm9kdWNlcjogMTIKdGltZXN0YW1wOiAxNzk3NTgwODAwMDAwMDAwCmxhdGxuZyB7CiAgbGF0aXR1ZGVfZTc6IDQwNzEyNzc1MwogIGxvbmdpdHVkZV9lNzogLTc0MDA1OTcyOAp9CnJhZGl1czogOTMwMDAKcHJvdmVuYW5jZTogNgo%3D" target="_blank" rel="noopener">lat/long</a></td></tr>
+    <tr><td class="left">Warwick, PA 18974, USA</td><td>US</td><td>en</td><td>40.2180742</td><td>-75.0727956</td><td class="left">–</td><td class="left"><a href="https://www.google.com/search?q=pizza&amp;hl=en&amp;gl=US&amp;uule=a+cm9sZTogMQpwcm9kdWNlcjogMTIKdGltZXN0YW1wOiAxNzk3NTgwODAwMDAwMDAwCmxhdGxuZyB7CiAgbGF0aXR1ZGVfZTc6IDQwMjE4MDc0MgogIGxvbmdpdHVkZV9lNzogLTc1MDcyNzk1Ngp9CnJhZGl1czogOTMwMDAKcHJvdmVuYW5jZTogNgo%3D" target="_blank" rel="noopener">lat/long</a></td></tr>
+    <tr><td class="left">Denville, NJ, USA</td><td>US</td><td>en</td><td>40.8925461</td><td>-74.4788455</td><td class="left">–</td><td class="left"><a href="https://www.google.com/search?q=pizza&amp;hl=en&amp;gl=US&amp;uule=a+cm9sZTogMQpwcm9kdWNlcjogMTIKdGltZXN0YW1wOiAxNzk3NTgwODAwMDAwMDAwCmxhdGxuZyB7CiAgbGF0aXR1ZGVfZTc6IDQwODkyNTQ2MQogIGxvbmdpdHVkZV9lNzogLTc0NDc4ODQ1NQp9CnJhZGl1czogOTMwMDAKcHJvdmVuYW5jZTogNgo%3D" target="_blank" rel="noopener">lat/long</a></td></tr>
+    <tr><td class="left">London, UK</td><td>GB</td><td>en</td><td>51.5073509</td><td>-0.1277583</td><td class="left"><code>w+CAIQIFISCXXeIa8LoNhHEZkq1d1aOpZS</code></td><td class="left"><a href="https://www.google.com/search?q=pizza&amp;hl=en&amp;gl=GB&amp;uule=w+CAIQIFISCXXeIa8LoNhHEZkq1d1aOpZS" target="_blank" rel="noopener">canonical</a> · <a href="https://www.google.com/search?q=pizza&amp;hl=en&amp;gl=GB&amp;uule=a+cm9sZTogMQpwcm9kdWNlcjogMTIKdGltZXN0YW1wOiAxNzk3NTgwODAwMDAwMDAwCmxhdGxuZyB7CiAgbGF0aXR1ZGVfZTc6IDUxNTA3MzUwOQogIGxvbmdpdHVkZV9lNzogLTEyNzc1ODMKfQpyYWRpdXM6IDkzMDAwCnByb3ZlbmFuY2U6IDYK" target="_blank" rel="noopener">lat/long</a></td></tr>
+    <tr><td class="left">Berlin, Germany</td><td>DE</td><td>de</td><td>52.5200066</td><td>13.4049540</td><td class="left"><code>w+CAIQIFISCfPynHErTqhHEYbRV4ylj7qN</code></td><td class="left"><a href="https://www.google.com/search?q=pizza&amp;hl=de&amp;gl=DE&amp;uule=w+CAIQIFISCfPynHErTqhHEYbRV4ylj7qN" target="_blank" rel="noopener">canonical</a> · <a href="https://www.google.com/search?q=pizza&amp;hl=de&amp;gl=DE&amp;uule=a+cm9sZTogMQpwcm9kdWNlcjogMTIKdGltZXN0YW1wOiAxNzk3NTgwODAwMDAwMDAwCmxhdGxuZyB7CiAgbGF0aXR1ZGVfZTc6IDUyNTIwMDA2NgogIGxvbmdpdHVkZV9lNzogMTM0MDQ5NTQwCn0KcmFkaXVzOiA5MzAwMApwcm92ZW5hbmNlOiA2Cg%3D%3D" target="_blank" rel="noopener">lat/long</a></td></tr>
+    <tr><td class="left">Paris, France</td><td>FR</td><td>fr</td><td>48.8566140</td><td>2.3522219</td><td class="left"><code>w+CAIQIFISCQ-34gYfbuZHETAqi2jDggsD</code></td><td class="left"><a href="https://www.google.com/search?q=pizza&amp;hl=fr&amp;gl=FR&amp;uule=w+CAIQIFISCQ-34gYfbuZHETAqi2jDggsD" target="_blank" rel="noopener">canonical</a> · <a href="https://www.google.com/search?q=pizza&amp;hl=fr&amp;gl=FR&amp;uule=a+cm9sZTogMQpwcm9kdWNlcjogMTIKdGltZXN0YW1wOiAxNzk3NTgwODAwMDAwMDAwCmxhdGxuZyB7CiAgbGF0aXR1ZGVfZTc6IDQ4ODU2NjE0MAogIGxvbmdpdHVkZV9lNzogMjM1MjIyMTkKfQpyYWRpdXM6IDkzMDAwCnByb3ZlbmFuY2U6IDYK" target="_blank" rel="noopener">lat/long</a></td></tr>
+    <tr><td class="left">Tokyo, Japan</td><td>JP</td><td>ja</td><td>35.6894875</td><td>139.6917064</td><td class="left"><code>w+CAIQIFISCedXLvCHG11gEYkbVyKLYQEu</code></td><td class="left"><a href="https://www.google.com/search?q=%E3%83%94%E3%82%B6&amp;hl=ja&amp;gl=JP&amp;uule=w+CAIQIFISCedXLvCHG11gEYkbVyKLYQEu" target="_blank" rel="noopener">canonical</a> · <a href="https://www.google.com/search?q=%E3%83%94%E3%82%B6&amp;hl=ja&amp;gl=JP&amp;uule=a+cm9sZTogMQpwcm9kdWNlcjogMTIKdGltZXN0YW1wOiAxNzk3NTgwODAwMDAwMDAwCmxhdGxuZyB7CiAgbGF0aXR1ZGVfZTc6IDM1Njg5NDg3NQogIGxvbmdpdHVkZV9lNzogMTM5NjkxNzA2NAp9CnJhZGl1czogOTMwMDAKcHJvdmVuYW5jZTogNgo%3D" target="_blank" rel="noopener">lat/long</a></td></tr>
+    <tr><td class="left">Sydney NSW, Australia</td><td>AU</td><td>en</td><td>-33.8688197</td><td>151.2092955</td><td class="left"><code>w+CAIQIFISCT-Yix5ArhJrEcDMMhZofQEF</code></td><td class="left"><a href="https://www.google.com/search?q=pizza&amp;hl=en&amp;gl=AU&amp;uule=w+CAIQIFISCT-Yix5ArhJrEcDMMhZofQEF" target="_blank" rel="noopener">canonical</a> · <a href="https://www.google.com/search?q=pizza&amp;hl=en&amp;gl=AU&amp;uule=a+cm9sZTogMQpwcm9kdWNlcjogMTIKdGltZXN0YW1wOiAxNzk3NTgwODAwMDAwMDAwCmxhdGxuZyB7CiAgbGF0aXR1ZGVfZTc6IC0zMzg2ODgxOTcKICBsb25naXR1ZGVfZTc6IDE1MTIwOTI5NTUKfQpyYWRpdXM6IDkzMDAwCnByb3ZlbmFuY2U6IDYK" target="_blank" rel="noopener">lat/long</a></td></tr>
+    </tbody></table></div></dd>
+
+  <dt>oxylabs</dt>
+  <dd>Web Scraper API, realtime: source <code>google</code> with the url of the page (lat/long uule); the page is
+    <code>results[0].content</code>.
+<pre><code>curl -s -u "$OXYLABS_USER:$OXYLABS_PASSWORD" https://realtime.oxylabs.io/v1/queries \
+  -H 'Content-Type: application/json' \
+  -d "{\"source\": \"google\", \"url\": \"$URL\", \"user_agent_type\": \"desktop\"}" \
+  | jq -r '.results[0].content' &gt; page-1.html</code></pre></dd>
+
+  <dt>decodo</dt>
+  <dd>Web Scraping API: the url of the page (lat/long uule), premium proxies, html, the country in
+    <code>geo</code> (UK is <code>GB</code>); the page is <code>results[0].content</code>.
+<pre><code>curl -s https://data.decodo.com/v1/scrape \
+  -H "Authorization: Bearer $DECODO_KEY" -H 'Content-Type: application/json' \
+  -d "{\"url\": \"$URL\", \"proxy_pool\": \"premium\", \"headless\": \"html\", \"geo\": \"US\", \"device_type\": \"desktop\"}" \
+  | jq -r '.results[0].content' &gt; page-1.html</code></pre></dd>
+
+  <dt>cloro.ai</dt>
+  <dd>An async task for all the pages, with the lat/long uule (not url-encoded, it is JSON) and the AI Overview;
+    then the task is read every 30 s until <code>COMPLETED</code>, and <code>response.html</code> has the urls of the
+    pages (a list, or a base url: <code>&lt;url&gt;/page-1.html</code>, <code>/page-2.html</code>, ...).
+    Universal search only.
+<pre><code>TASK=$(curl -s https://api.cloro.dev/v1/async/task \
+  -H "Authorization: Bearer $CLORO_KEY" -H 'Content-Type: application/json' \
+  -d "{\"taskType\": \"GOOGLE\", \"payload\": {\"query\": \"best seo software\", \"country\": \"US\",
+       \"uule\": \"$UULE_RAW\", \"device\": \"desktop\", \"pages\": 3, \"hl\": \"en\",
+       \"include\": {\"html\": true, \"aioverview\": {}}}}" | jq -r '.task.id')
+
+curl -s -H "Authorization: Bearer $CLORO_KEY" https://api.cloro.dev/v1/async/task/$TASK \
+  | jq '{status: .task.status, html: .response.html}'</code></pre></dd>
+
+  <dt>dataforseo, dataforseo-rp</dt>
+  <dd>SERP API, Google organic, standard queue (<code>task_post</code>, then <code>task_get/html</code>), one task
+    for all the pages (<code>depth</code> = 10 &times; pages), the location as latitude, longitude, radius (instead of
+    the dataforseo location code), the keyword url-encoded, no <code>user_agent</code> (dataforseo picks one).
+    The two sources differ only in one parameter:
+    <ul class="refs">
+      <li><b>dataforseo</b>: as below.</li>
+      <li><b>dataforseo-rp</b>: <code>"resolve_poisoned_results": true</code> (dataforseo puts back the results of a
+        poisoned page from the web results, udm=14).</li>
+    </ul>
+<pre><code>TASK=$(curl -s -u "$DATAFORSEO_LOGIN:$DATAFORSEO_PASSWORD" \
+  https://api.dataforseo.com/v3/serp/google/organic/task_post \
+  -H 'Content-Type: application/json' \
+  -d '[{"priority": 1, "keyword": "best+seo+software", "language_code": "en",
+        "location_coordinate": "40.4210136,-74.1850581,93000", "device": "desktop",
+        "search_param": "&amp;safe=off", "depth": 30}]' | jq -r '.tasks[0].id')
+# dataforseo-rp: add "resolve_poisoned_results": true
+
+# every 30 s until status_code 20000 (40601 / 40602: not ready yet); one html per page
+curl -s -u "$DATAFORSEO_LOGIN:$DATAFORSEO_PASSWORD" \
+  https://api.dataforseo.com/v3/serp/google/organic/task_get/html/$TASK \
+  | jq -r '.tasks[0].status_code, (.tasks[0].result[0].items[]?.html | length)'</code></pre>
+    For dataforseo-rp, <code>task_get/advanced/$TASK</code> also gives how many results came from the web results
+    (<code>"from_web"</code> in <code>checks</code>).</dd>
+
+  <dt>dat.ai, dat.ai-geo</dt>
+  <dd>SERP API, Google: the url of the page; the pages of a search are sent at the same time with the same
+    <code>session_key</code> (one browser session). The response is the page; the
+    <code>X-Serp-Location</code> header says where Google placed it.
+    <ul class="refs">
+      <li><b>dat.ai</b>: the url with the canonical uule (<code>w+</code>), as it is (dat.ai turns it into a
+        browser location).</li>
+      <li><b>dat.ai-geo</b>: the url without the uule, the latitude / longitude in <code>geo</code> and the
+        <code>country</code>.</li>
+    </ul>
+<pre><code>SESSION=$(uuidgen)
+URL_W='https://www.google.com/search?q=best+seo+software&amp;hl=en&amp;gl=US&amp;uule=w+CAIQIFISCTneYWWANMKJEYR9ZrfWW4J-'
+
+# dat.ai
+curl -s -D headers.txt https://llm.dat.ai/api/v1/search/serp/google \
+  -H "Authorization: Bearer $DATAI_KEY" -H 'Content-Type: application/json' \
+  -d "{\"url\": \"$URL_W\", \"resolve_links\": true, \"timeout_sec\": 100, \"attempts\": 5,
+       \"session_key\": \"$SESSION\"}" &gt; page-1.html
+
+# dat.ai-geo
+curl -s -D headers.txt https://llm.dat.ai/api/v1/search/serp/google \
+  -H "Authorization: Bearer $DATAI_KEY" -H 'Content-Type: application/json' \
+  -d "{\"url\": \"https://www.google.com/search?q=best+seo+software&amp;hl=en&amp;gl=US\", \"resolve_links\": true,
+       \"timeout_sec\": 100, \"attempts\": 5, \"session_key\": \"$SESSION\",
+       \"geo\": {\"lat\": 40.4210136, \"lng\": -74.1850581}, \"country\": \"US\"}" &gt; page-1.html</code></pre>
+    Page 2: the url with <code>&amp;start=10</code>, the same <code>session_key</code>.</dd>
+
+  <dt>litescrape.com, litescrape.com-geo</dt>
+  <dd>Google Search API: the parameters of the Google url (<code>q</code>, <code>hl</code>, <code>gl</code>,
+    <code>start</code> from page 2) with the html of the page (<code>return_html</code>, in the <code>html</code>
+    field). Universal search only.
+    <ul class="refs">
+      <li><b>litescrape.com</b>: the canonical uule (<code>w+</code>) of the url.</li>
+      <li><b>litescrape.com-geo</b> (from 2026-12-02): <code>lat</code> / <code>lon</code> instead of the uule.</li>
+    </ul>
+<pre><code># litescrape.com
+curl -s https://api.litescrape.com/api/google/search \
+  -H "Authorization: Bearer $LITESCRAPE_KEY" -H 'Content-Type: application/json' \
+  -d '{"q": "best seo software", "hl": "en", "gl": "us", "device": "desktop", "return_html": true,
+       "resolve_all_links": true, "uule": "w+CAIQIFISCTneYWWANMKJEYR9ZrfWW4J-"}' | jq -r '.html' &gt; page-1.html
+
+# litescrape.com-geo, page 2
+curl -s https://api.litescrape.com/api/google/search \
+  -H "Authorization: Bearer $LITESCRAPE_KEY" -H 'Content-Type: application/json' \
+  -d '{"q": "best seo software", "hl": "en", "gl": "us", "device": "desktop", "start": 10, "return_html": true,
+       "resolve_all_links": true, "lat": 40.4210136, "lon": -74.1850581}' | jq -r '.html' &gt; page-2.html</code></pre></dd>
+
+  <dt>scraper.com</dt>
+  <dd>The url of the page (lat/long uule, google.com, without <code>num</code>) with premium proxies; the
+    response is the page.
+<pre><code>curl -s -G 'https://api.scraper.com/api/v1/' \
+  --data-urlencode "api_key=$SCRAPER_KEY" -d premium=true -d device_type=desktop \
+  --data-urlencode "url=$URL" &gt; page-1.html</code></pre></dd>
+
+  <dt>scraperapi.com</dt>
+  <dd>The url of the page (lat/long uule, google.com, without <code>num</code>), rendered (<code>render</code>)
+    with premium proxies in the country of the search; the response is the page.
+<pre><code>curl -s -G 'https://api.scraperapi.com/' \
+  --data-urlencode "api_key=$SCRAPERAPI_KEY" -d render=true -d premium=true -d device_type=desktop \
+  -d country_code=us --data-urlencode "url=$URL" &gt; page-1.html</code></pre></dd>
+
+  <dt>scrape.do</dt>
+  <dd>The url of the page (lat/long uule) with a desktop Chrome user agent (<code>sd-User-Agent</code>, sent with
+    <code>extraHeaders</code>); the response is the page.
+<pre><code>curl -s -G 'https://api.scrape.do/' \
+  --data-urlencode "token=$SCRAPEDO_TOKEN" -d timeout=120000 -d extraHeaders=true \
+  --data-urlencode "url=$URL" \
+  -H 'sd-User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36' \
+  &gt; page-1.html</code></pre></dd>
+</dl>
+</template>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/vue/3.4.38/vue.global.prod.min.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
