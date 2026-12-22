@@ -72,8 +72,23 @@ URL2="https://www.google.com/search?q=best+seo+software&amp;hl=en&amp;gl=US&amp;
   | jq -r '.results[0].content' &gt; page-1.html</code></pre></dd>
 
   <dt>decodo</dt>
-  <dd>Web Scraping API: the url of the page (lat/long uule), premium proxies, html, the country in
-    <code>geo</code> (UK is <code>GB</code>); the page is <code>results[0].content</code>.
+  <dd>Web Scraping API.
+    <p><strong>From 2026-12-22</strong>: target <code>google_search</code>, like oxylabs from the same day. Decodo
+    builds the Google url from the keyword. One call returns all the pages (<code>page_count</code>). The location is
+    sent as latitude / longitude in <code>geo</code>, with the radius of the lat/long uule, and <code>hl</code> as
+    <code>google_results_language</code>; <code>headless</code> html. The pages are <code>results[].content</code>,
+    one per page. <code>google_search</code> has no <code>udm</code>, so the organic samples (udm=14) are still taken
+    with the url of each page, as before.</p>
+<pre><code>curl -s https://data.decodo.com/v1/scrape -H "Authorization: Bearer $DECODO_KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{"target": "google_search", "query": "best seo software", "page_from": "1", "page_count": 3,
+       "geo": "lat: 40.4210136, lng: -74.1850581, rad: 93000", "google_results_language": "en",
+       "headless": "html", "device_type": "desktop"}' \
+  | jq -r '.results[] | "\(.page)\t\(.task_id)"'   # the html of page N: .results[N-1].content</code></pre>
+    <p><strong>Until 2026-12-21</strong>: the Google url of each page (lat/long uule), one call per page, premium
+    proxies, html, the country in <code>geo</code> (UK is <code>GB</code>); the page is
+    <code>results[0].content</code>. From 2026-12-12 pages 2 and 3 came back hard poisoned for 27 to 40 keywords a
+    day, at the same time as oxylabs. The results of decodo before 2026-12-22 are from this request.</p>
 <pre><code>curl -s https://data.decodo.com/v1/scrape \
   -H "Authorization: Bearer $DECODO_KEY" -H 'Content-Type: application/json' \
   -d "{\"url\": \"$URL\", \"proxy_pool\": \"premium\", \"headless\": \"html\", \"geo\": \"US\", \"device_type\": \"desktop\"}" \
