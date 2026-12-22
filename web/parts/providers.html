@@ -47,8 +47,25 @@ URL2="https://www.google.com/search?q=best+seo+software&amp;hl=en&amp;gl=US&amp;
     </tbody></table></div></dd>
 
   <dt>oxylabs</dt>
-  <dd>Web Scraper API, realtime: source <code>google</code> with the url of the page (lat/long uule); the page is
-    <code>results[0].content</code>.
+  <dd>Web Scraper API, realtime.
+    <p><strong>From 2026-12-22</strong>: source <code>google_search</code>, as oxylabs recommended for the poisoned
+    pages 2 and 3. Oxylabs builds the Google url from the keyword. One call returns all the pages, with
+    <code>limit_per_page</code>, so the pages share the same IP address and session. The location is sent as
+    latitude / longitude in <code>geo_location</code>, with the radius of the lat/long uule, and <code>hl</code> as
+    <code>results_language</code>. The pages are <code>results[].content</code>, one per page (<code>page</code> from
+    1).</p>
+<pre><code>curl -s -u "$OXYLABS_USER:$OXYLABS_PASSWORD" https://realtime.oxylabs.io/v1/queries \
+  -H 'Content-Type: application/json' \
+  -d '{"source": "google_search", "query": "best seo software", "domain": "com",
+       "geo_location": "lat: 40.4210136, lng: -74.1850581, rad: 93000", "user_agent_type": "desktop",
+       "context": [{"key": "limit_per_page", "value": [{"page": 1, "limit": 10}, {"page": 2, "limit": 10},
+                                                     {"page": 3, "limit": 10}]},
+                   {"key": "results_language", "value": "en"}]}' \
+  | jq -r '.results[] | "\(.page)\t\(.job_id)"'   # the html of page N: .results[N-1].content</code></pre>
+    <p><strong>Until 2026-12-21</strong>: source <code>google</code> with the Google url of each page (lat/long
+    uule), one call per page, so each page could come from a different IP address and session; the page is
+    <code>results[0].content</code>. From 2026-12-12 pages 2 and 3 came back hard poisoned for 30-42 keywords a day.
+    The results of oxylabs before 2026-12-22 are from this request.</p>
 <pre><code>curl -s -u "$OXYLABS_USER:$OXYLABS_PASSWORD" https://realtime.oxylabs.io/v1/queries \
   -H 'Content-Type: application/json' \
   -d "{\"source\": \"google\", \"url\": \"$URL\", \"user_agent_type\": \"desktop\"}" \
